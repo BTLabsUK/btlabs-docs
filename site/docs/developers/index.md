@@ -37,6 +37,7 @@ so every build names the code it was made from.
   [lepic-flutter](lepic-flutter.md).
 - **Trust it:** [Security model](security-model.md), [Decisions](decisions.md) (the ADRs) and
   [LEPIC and upstream](upstream.md).
+- **Take payments:** [Taking payments](merchants.md) for a shop or an exchange.
 - **Build it:** [Build from source](build/index.md) and
   [Development environment](dev-environment.md).
 - **Change it:** [Testing](testing.md), [Contributing](contributing.md) and
