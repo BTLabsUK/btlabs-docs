@@ -101,7 +101,7 @@ What the payer sees:
 | Lane | Take | Refuse | Wait |
 | --- | --- | --- | --- |
 | Epicbox | Payment completes | Nothing is sent back | Stays on the mailbox, asked again |
-| HTTP, Tor | Payment completes | The send fails at once with the note | The send fails as "wallet not ready"; the payer may retry |
+| HTTP, Tor | Payment completes | The send fails at once with the note | The send fails; a LEPIC payer reads "try again later", a stock wallet a generic error |
 | epic1 reply slot | Payment completes | The payer gets a `declined` notice with the note | Stays in the slot, asked again |
 | epic1 direct route | Payment completes | The payer gets a `declined` notice without text | Stays in the slot, asked again |
 | Paired contact | Payment completes | The contact gets a `declined` notice with the note | Stays in the slot, asked again |
@@ -111,9 +111,11 @@ legacy Epicbox payer or an epic1 direct route.
 
 Keep the note short: at most 120 bytes of UTF-8, no control characters. A longer note is cut.
 
-A LEPIC payer sees the note as `their_notices.declined_note` in `GET /payments/{id}`. On the
-shop's side, serve emits a `slate.refused` event with reason `payment_check` for a refusal and for
-a wait that ran out. Webhooks carry no note.
+A LEPIC payer's wallet cancels a refused send and keeps the note. A payer on `lepic serve` reads
+it as `declined_note` on the `payment.declined` event and webhook, and on the 404
+`payment_declined` answer of `GET /payments/{id}`. The CLI prints it as
+`the other wallet says: <note>`. On the shop's side, serve emits a `slate.refused` event with
+reason `payment_check` for a refusal and for a wait that ran out.
 
 An example receiver in Python. It verifies the signature, then refuses a wrong amount:
 
@@ -170,7 +172,8 @@ shop's classic Epicbox address, with whatever message the wallet lets them type.
 
 Works:
 - The check sees the amount and message and can refuse.
-- Over HTTP or Tor the payer sees the refusal at once, with the note.
+- Over HTTP or Tor the payer sees the refusal at once, with the note. `epic-wallet` prints it as
+  `Error: -32001, Message: "slate refused: <note>"`.
 
 Does not work:
 - Over Epicbox the refusal is silent. These wallets read no notices, so the payer's send waits,
