@@ -9,13 +9,6 @@ A shop or an exchange has to know which order or customer each payment belongs t
 three ways, and the right one depends on the payer's wallet. The service keeps the rules
 (matching, amounts, expiry, duplicates); LEPIC only supplies the mechanism.
 
-:::note
-The names `payment_check_url`, `payment_check_allow_private`, `payment.check`, `tag` and
-`Payment.tag` are as the design record
-[ADR 0072](https://github.com/BTLabsUK/lepic/blob/main/docs/adr/0072-matching-payments-to-orders.md)
-gives them and may change before release.
-:::
-
 ## Pick a path
 
 | Payer wallet | Path | What binds the ID |
@@ -41,7 +34,7 @@ curl --unix-socket ./w.sock -H 'content-type: application/json' \
 ```
 
 The answer holds the code as a link (`epiccash://invoice/1/<code>`) and QR frames to show the
-buyer. See the [API guide](lepic/api/v1/index.mdx) for the full flow.
+buyer. See the [API guide](lepic/api/v1/index.mdx#payment-lifecycle) for the full flow.
 
 - The order number goes in `message`. The shop signs it, so the payer sees it and cannot change
   it. BT Wallet shows it read-only as "Order / Payment ID".
@@ -61,11 +54,15 @@ Set it in the serve settings:
 
 | Setting | Meaning |
 | --- | --- |
-| `payment_check_url` | Where serve posts each new payment |
-| `payment_check_allow_private` | `true` allows a receiver on the same host |
+| `payment_check_url` | Where serve posts each new payment. `https://` only |
+| `payment_check_allow_private` | `true` allows `http://` and a receiver on the same host or a private address |
+| `webhook_secret_file` | Required with `payment_check_url`. Its secret signs the check |
+
+Serve refuses to start when `payment_check_url` is set but the check cannot be asked. Two cases:
+Tor is expected and the URL is not on this computer, or the wallet is offline.
 
 Serve signs the request like a webhook: the same Standard Webhooks headers and the same secret
-file ([Webhooks](lepic/api/v1/index.mdx)). The body:
+file ([Webhooks](lepic/api/v1/index.mdx#webhooks)). The body:
 
 ```json
 {"type": "payment.check",
@@ -74,15 +71,30 @@ file ([Webhooks](lepic/api/v1/index.mdx)). The body:
           "counterparty": {"address": "es…@epicbox.example"}}}
 ```
 
-Answer within 10 seconds with one of:
+`counterparty` is `{"address": …}` for Epicbox, `{"contact_id": …}` for a contact payment, and
+`{}` when the lane names no sender.
+
+Answer with status 200 and one of:
 
 ```json
 {"decision": "take"}
 {"decision": "refuse", "note": "Order 1042 is 12.5 EPIC"}
 ```
 
-Anything else (another status, a timeout, a body serve cannot read) means wait. No money moves
-while the receiver is down, and serve asks again on the next pass.
+Only status 200 with a decision counts. Anything else means wait: another status (a 3xx
+included), a timeout, a body over 16 KiB, or a body serve cannot read. No money moves while the
+receiver is down, and serve asks again later.
+
+Checks are asked one payment at a time, with a 10 second limit each. A slow receiver delays the
+payers behind it.
+
+Wait has a bound:
+
+- Legacy Epicbox: 3 tries or 3 minutes, then the payment is refused and nothing is sent back.
+- epic1 and contacts: the hold limit (three offers or three minutes by default), then a
+  `declined` notice without a note. The payer's send is cancelled.
+
+If the receiver is down for longer, payments are refused. They are not held forever.
 
 What the payer sees:
 
@@ -90,10 +102,18 @@ What the payer sees:
 | --- | --- | --- | --- |
 | Epicbox | Payment completes | Nothing is sent back | Stays on the mailbox, asked again |
 | HTTP, Tor | Payment completes | The send fails at once with the note | The send fails as "wallet not ready"; the payer may retry |
-| epic1 | Payment completes | The payer gets a `declined` notice with the note | Stays in the slot, asked again |
+| epic1 reply slot | Payment completes | The payer gets a `declined` notice with the note | Stays in the slot, asked again |
+| epic1 direct route | Payment completes | The payer gets a `declined` notice without text | Stays in the slot, asked again |
 | Paired contact | Payment completes | The contact gets a `declined` notice with the note | Stays in the slot, asked again |
 
+The note reaches HTTP and Tor payers, the epic1 reply slot and contacts. It does not reach a
+legacy Epicbox payer or an epic1 direct route.
+
 Keep the note short: at most 120 bytes of UTF-8, no control characters. A longer note is cut.
+
+A LEPIC payer sees the note as `their_notices.declined_note` in `GET /payments/{id}`. On the
+shop's side, serve emits a `slate.refused` event with reason `payment_check` for a refusal and for
+a wait that ran out. Webhooks carry no note.
 
 An example receiver in Python. It verifies the signature, then refuses a wrong amount:
 
@@ -168,7 +188,6 @@ address of their own, which suits a few large accounts and not one deposit per o
   only, and an older payee ignores it.
 - A refusal note is the optional `note` key of the sealed `declined` notice. Older readers ignore
   the key and cancel as before.
-- The tag and the refusal note are kept as settings rows; there is no schema change.
 
 The address, the tail records and the delivery layers are described in
 [epic1 for developers](epic1.md).
