@@ -107,10 +107,14 @@ legacy Epicbox payer or an epic1 direct route.
 
 Keep the note short: at most 120 bytes of UTF-8, no control characters. A longer note is cut.
 
-A LEPIC payer's wallet cancels a refused send and keeps the note. A payer on `lepic serve` reads
-it as `declined_note` on the `payment.declined` event and webhook, and on the 404
-`payment_declined` answer of `GET /payments/{id}`. The CLI prints it as
-`the other wallet says: <note>`. On the shop's side, serve emits a `slate.refused` event with
+A LEPIC payer's wallet cancels a send refused by a notice and keeps the note. A payer on
+`lepic serve` reads it as `declined_note` on the `payment.declined` event and webhook, and on the
+404 `payment_declined` answer of `GET /payments/{id}`. The CLI prints it as
+`the other wallet says: <note>`.
+
+Over HTTP and Tor the send is kept, as for any refusal there: cancel it to free the coins. The CLI
+error ends with `the other wallet says: <note>`, and so does the `delivery.error` of a payment
+made through serve (`detail` of the 502 answer when the request had no `id`). On the shop's side, serve emits a `slate.refused` event with
 reason `payment_check` for each refusal.
 
 An example receiver in Python. It verifies the signature, then refuses a wrong amount:
