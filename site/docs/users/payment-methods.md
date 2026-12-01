@@ -73,6 +73,32 @@ without Epicbox and without both wallets being online at the same time.
 Other Epic Cash wallets have their own names for these steps; the files are the same. If the
 response file never comes, [cancel the send](cancel.md) to unlock the outputs.
 
+### File names
+
+Each file BT Wallet saves is named so you can tell what it is from a folder listing:
+
+```text
+26-12-01-ab12cd34-payment.tx
+```
+
+- `26-12-01`: the day the payment or invoice was made (year, month, day).
+- `ab12cd34`: the start of the transaction's ID, also shown in your history.
+- `payment`, `invoice` or `finished`: what the file is. A finished file is a payment that is
+  complete but not yet posted to the network.
+- The ending is the format. `.tx` works with every Epic Cash wallet. `.epictx` is an
+  [epic1](epic1.md) payment. `.epicsealed` is sealed so only your [paired](pairing.md) contact
+  can open it.
+
+**Answers.** When you answer a file, the answer gets the same name with `.response` added:
+`26-12-01-ab12cd34-payment.tx.response`. It appears right below the file it answers. Other Epic
+Cash wallets name their answers the same way.
+
+**Copies.** If a file with that name is already in the folder, the new one gets `-2`, `-3` and so
+on: `26-12-01-ab12cd34-payment-2.tx`.
+
+**Opening files.** BT Wallet reads a file by its content, so a renamed file still opens. Files
+from older versions and from other wallets open too.
+
 ## Direct · QR Payment
 
 Two phones next to each other pay with an animated QR code, with no connection between them.
