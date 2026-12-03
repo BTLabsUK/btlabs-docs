@@ -23,14 +23,14 @@ slate files, pairs with contacts, and runs as a service with a local REST API. S
 flags, `LEPIC_*` variables and two optional files. Reports go to stdout as text or JSON, with a
 documented exit code.
 
-This page describes `lepic 0.6.2`. Every option is also in `lepic COMMAND --help`. Settings files
+This page describes `lepic 0.6.6`. Every option is also in `lepic COMMAND --help`. Settings files
 are in [Configuration](https://github.com/BTLabsUK/lepic/blob/main/docs/configuration.md), task-by-task examples with the matching API calls in
 [Recipes](/developers/lepic/recipes/).
 
 ## Start here
 
 <Steps
-  steps={[{"lead": [{"t": "text", "v": "Build it."}], "text": [{"t": "code", "v": "lepic"}, {"t": "text", "v": " is the binary of the "}, {"t": "code", "v": "lepic-cli"}, {"t": "text", "v": " crate; the workspace needs Rust 1.100 or later."}], "cmd": "cargo build --release -p lepic-cli      # prints lepic 0.6.2 from ./target/release/lepic --version"}, {"lead": [{"t": "text", "v": "Set the password source."}], "text": [{"t": "text", "v": "Commands that open the wallet read the password from a file, a variable, a hidden prompt or standard input ("}, {"t": "link", "v": [{"t": "text", "v": "details"}], "href": "#password-and-other-secrets"}, {"t": "text", "v": ")."}], "cmd": "printf 'example-password-1\\n' > ./password && chmod 600 ./password\nexport LEPIC_PASSWORD_FILE=$PWD/password"}, {"lead": [{"t": "text", "v": "Create a wallet."}], "text": [{"t": "text", "v": "The recovery phrase is printed once ("}, {"t": "link", "v": [{"t": "text", "v": "Wallet"}], "href": "#wallet"}, {"t": "text", "v": ")."}], "cmd": "lepic wallet init"}, {"lead": [{"t": "text", "v": "Receive."}], "text": [{"t": "text", "v": "Give the sender the Epicbox address and keep a listener running ("}, {"t": "link", "v": [{"t": "text", "v": "Receive"}], "href": "#receive"}, {"t": "text", "v": ")."}], "cmd": "lepic wallet address && lepic epicbox listen"}, {"lead": [{"t": "text", "v": "Send."}], "text": [{"t": "text", "v": "The amount is in EPIC ("}, {"t": "link", "v": [{"t": "text", "v": "Send"}], "href": "#send"}, {"t": "text", "v": ")."}], "cmd": "lepic tx send 1.5 --to ADDRESS@HOST"}, {"lead": [{"t": "text", "v": "Check the balance and the history"}], "text": [{"t": "text", "v": "("}, {"t": "link", "v": [{"t": "text", "v": "After the send"}], "href": "#after-the-send"}, {"t": "text", "v": ")."}], "cmd": "lepic wallet info && lepic tx list"}, {"lead": [{"t": "text", "v": "Pair a contact."}], "text": [{"t": "text", "v": "One side invites, the other accepts, both collect and compare four words ("}, {"t": "link", "v": [{"t": "text", "v": "Contacts and pairing"}], "href": "#contacts-and-pairing"}, {"t": "text", "v": ")."}], "cmd": "lepic contact invite --name Shop"}, {"lead": [{"t": "text", "v": "Use it from a program."}], "text": [{"t": "code", "v": "lepic serve"}, {"t": "text", "v": " holds the wallet open and answers the "}, {"t": "link", "v": [{"t": "text", "v": "wallet API"}], "href": "/developers/lepic/api/v1/"}, {"t": "text", "v": " on a local socket ("}, {"t": "link", "v": [{"t": "text", "v": "serve"}], "href": "#lepic-serve-and-the-wallet-api"}, {"t": "text", "v": ")."}], "cmd": "lepic serve"}]}
+  steps={[{"lead": [{"t": "text", "v": "Build it."}], "text": [{"t": "code", "v": "lepic"}, {"t": "text", "v": " is the binary of the "}, {"t": "code", "v": "lepic-cli"}, {"t": "text", "v": " crate; the workspace needs Rust 1.100 or later."}], "cmd": "cargo build --release -p lepic-cli      # prints lepic 0.6.6 from ./target/release/lepic --version"}, {"lead": [{"t": "text", "v": "Set the password source."}], "text": [{"t": "text", "v": "Commands that open the wallet read the password from a file, a variable, a hidden prompt or standard input ("}, {"t": "link", "v": [{"t": "text", "v": "details"}], "href": "#password-and-other-secrets"}, {"t": "text", "v": ")."}], "cmd": "printf 'example-password-1\\n' > ./password && chmod 600 ./password\nexport LEPIC_PASSWORD_FILE=$PWD/password"}, {"lead": [{"t": "text", "v": "Create a wallet."}], "text": [{"t": "text", "v": "The recovery phrase is printed once ("}, {"t": "link", "v": [{"t": "text", "v": "Wallet"}], "href": "#wallet"}, {"t": "text", "v": ")."}], "cmd": "lepic wallet init"}, {"lead": [{"t": "text", "v": "Receive."}], "text": [{"t": "text", "v": "Give the sender the Epicbox address and keep a listener running ("}, {"t": "link", "v": [{"t": "text", "v": "Receive"}], "href": "#receive"}, {"t": "text", "v": ")."}], "cmd": "lepic wallet address && lepic epicbox listen"}, {"lead": [{"t": "text", "v": "Send."}], "text": [{"t": "text", "v": "The amount is in EPIC ("}, {"t": "link", "v": [{"t": "text", "v": "Send"}], "href": "#send"}, {"t": "text", "v": ")."}], "cmd": "lepic tx send 1.5 --to ADDRESS@HOST"}, {"lead": [{"t": "text", "v": "Check the balance and the history"}], "text": [{"t": "text", "v": "("}, {"t": "link", "v": [{"t": "text", "v": "After the send"}], "href": "#after-the-send"}, {"t": "text", "v": ")."}], "cmd": "lepic wallet info && lepic tx list"}, {"lead": [{"t": "text", "v": "Pair a contact."}], "text": [{"t": "text", "v": "One side invites, the other accepts, both collect and compare four words ("}, {"t": "link", "v": [{"t": "text", "v": "Contacts and pairing"}], "href": "#contacts-and-pairing"}, {"t": "text", "v": ")."}], "cmd": "lepic contact invite --name Shop"}, {"lead": [{"t": "text", "v": "Use it from a program."}], "text": [{"t": "code", "v": "lepic serve"}, {"t": "text", "v": " holds the wallet open and answers the "}, {"t": "link", "v": [{"t": "text", "v": "wallet API"}], "href": "/developers/lepic/api/v1/"}, {"t": "text", "v": " on a local socket ("}, {"t": "link", "v": [{"t": "text", "v": "serve"}], "href": "#lepic-serve-and-the-wallet-api"}, {"t": "text", "v": ")."}], "cmd": "lepic serve"}]}
   label={"Start here"}
 />
 
@@ -452,11 +452,13 @@ sealed.
 <details>
 <summary>Safe repeats and exit codes</summary>
 
+**Scripts that pay out (pools, exchanges): always pass `--slate-id`, a random UUID stored with the payout, and run the same command again after a timeout. Without it every run is a new payment. To give up on a send, `tx cancel` it before sending under a new id. The full rules are in [Paying out safely](/developers/lepic/api/v1/#paying-out-safely-pools-exchanges-services).**
+
 `--slate-id` makes a send safe to repeat. A send made again under the same id sends nothing: it
 reports the first send with `repeated: true` and exit code 0, or fails with code 7 when the
 account, amount, destination or transport differ. `lepic tx show --slate-id UUID` finds it.
 
-A send its payee declined is erased. `tx show --slate-id ID`, and a `tx send --slate-id ID` that reuses the id, then fail with exit code 6, kind `not_found`, `code: "payment_declined"` and `declined_at` in the JSON error. Nothing was paid. A new send needs a new slate id.
+A send its payee declined is erased. `tx show --slate-id ID`, and a `tx send --slate-id ID` that reuses the id, then fail with exit code 6, kind `not_found`, `code: "payment_declined"` and `declined_at` in the JSON error, with `declined_note` and a line "the other wallet says: …" when the payee gave a note. Nothing was paid. A new send needs a new slate id.
 
 Exit codes: 8 not enough spendable funds, 7 refused, 10 transport failed, 11 stored but not
 delivered or posted.
@@ -897,7 +899,8 @@ is refused with "tor is expected and ... would connect directly", and nothing co
 - the `http` entry of an epic1 link, which the payer leaves out (a link with only `http`
   entries is refused);
 - the `lepic serve` webhook, which is held: its state shows `config_error` with the reason, and
-  no attempt counts.
+  no attempt counts;
+- the `lepic serve` payment check: a check that cannot be asked at all (offline, or Tor expected and the URL elsewhere) stops serve from starting, since every payment would be taken unchecked.
 
 A payee or webhook on this computer (`localhost` or a loopback address) is still reached
 directly. `http_direct = true` (`LEPIC_HTTP_DIRECT`) reaches the others directly too.
@@ -1118,7 +1121,7 @@ lepic serve --http --port 3415                                             # als
 ```
 
 ```json
-{"version":"0.6.2","uptime_s":5,"listeners":{"epicbox":{"state":"connected"}},"node":{"tip_height":3412790,"tip_changed_at":"2026-11-11T02:54:31.226402118Z"},"payments":{"open":{"needs_approval":0,"awaiting_answer":0,"finalized":0,"posted":0}},"refresh":{"failures":0,"last_success_at":"2026-11-11T02:55:09.797663717Z"},"collect":{"failures":0,"last_success_at":"2026-11-11T02:55:09.816610725Z"},"requests":{"served":0,"in_flight":1,"refused":0}}
+{"version":"0.6.6","uptime_s":5,"listeners":{"epicbox":{"state":"connected"}},"node":{"tip_height":3412790,"tip_changed_at":"2026-11-11T02:54:31.226402118Z"},"payments":{"open":{"needs_approval":0,"awaiting_answer":0,"finalized":0,"posted":0}},"refresh":{"failures":0,"last_success_at":"2026-11-11T02:55:09.797663717Z"},"collect":{"failures":0,"last_success_at":"2026-11-11T02:55:09.816610725Z"},"requests":{"served":0,"in_flight":1,"refused":0}}
 ```
 
 `refresh` has `"failures":0` and a `last_success_at` when serve reaches the node. If it cannot,
@@ -1377,7 +1380,7 @@ object per command on stdout:
 
 `lepic --output json wallet address` prints `{"address":"..."}` and `lepic --output json tx list` prints `{"account":"default","transactions":[]}`.
 
-A failure prints an `error` object, with `kind` named as in the exit code table. Two optional keys name a case a client may act on: `code` (only `payment_declined` today) and `declined_at` (when the payee declined):
+A failure prints an `error` object, with `kind` named as in the exit code table. Optional keys name a case a client may act on: `code` (only `payment_declined` today), `declined_at` (when the payee declined) and `declined_note` (the payee's note, when it gave one):
 
 ```json
 {"error":{"kind":"wrong_password","exit_code":4,"message":"wallet operation failed","causes":["password did not unlock the wallet"]}}

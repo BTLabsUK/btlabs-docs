@@ -16,7 +16,7 @@ LEPIC is alpha and not ready for production use. Commands, the API and data form
 :::
 
 `lepic serve` holds one wallet open and answers an HTTP API under `/api/v1` on a Unix socket, and
-on an owner TLS listener when that is on. This guide covers lepic 0.6.2. `lepic serve` runs on Unix only; on Windows the rest of the CLI runs but the API does not. The contract is
+on an owner TLS listener when that is on. This guide covers lepic 0.6.6. `lepic serve` runs on Unix only; on Windows the rest of the CLI runs but the API does not. The contract is
 [openapi.json](/developers/lepic/api/v1/explorer/), document version 2.0.0 (the path stays `/api/v1`); `GET /api/v1/openapi.json` returns the same
 document from a running serve. The
 [explorer](/developers/lepic/api/v1/explorer/) has every endpoint with its
@@ -25,8 +25,68 @@ fields and answers. [Recipes](../../recipes.mdx) has tasks with the CLI and the 
 ## First request
 
 <FirstRequest
-  steps={[{"lead": null, "text": [{"t": "text", "v": "Start serve on a socket in the current directory; it reads the wallet password as "}, {"t": "code", "v": "lepic"}, {"t": "text", "v": " does."}], "cmd": "lepic serve --socket ./w.sock &"}, {"lead": null, "text": [{"t": "text", "v": "Ask serve for its status."}], "cmd": "curl --unix-socket ./w.sock http://lepic/api/v1/status", "answer": "{\n  \"version\": \"0.6.2\",\n  \"uptime_s\": 5,\n  \"listeners\": {\n    \"epicbox\": {\n      \"state\": \"connected\",\n      \"relays\": [\n        {\n          \"host\": \"relay.example:443\",\n          \"group\": \"wallet\",\n          \"state\": \"attached\",\n          \"push\": true,\n          \"connected_since\": \"2026-11-11T02:55:09.512041201Z\"\n        }\n      ]\n    }\n  },\n  \"node\": {\n    \"tip_height\": 3412790,\n    \"tip_changed_at\": \"2026-11-11T02:54:31.226402118Z\"\n  },\n  \"payments\": {\n    \"open\": {\n      \"needs_approval\": 0,\n      \"awaiting_answer\": 0,\n      \"finalized\": 0,\n      \"posted\": 0\n    }\n  },\n  \"refresh\": {\n    \"failures\": 0,\n    \"last_success_at\": \"2026-11-11T02:55:09.797663717Z\"\n  },\n  \"collect\": {\n    \"failures\": 0,\n    \"last_success_at\": \"2026-11-11T02:55:09.816610725Z\"\n  },\n  \"requests\": {\n    \"served\": 0,\n    \"in_flight\": 1,\n    \"refused\": 0\n  }\n}"}, {"lead": null, "text": [{"t": "text", "v": "Read the accounts and their balances."}], "cmd": "curl --unix-socket ./w.sock http://lepic/api/v1/accounts", "answer": "{\n  \"items\": [\n    {\n      \"label\": \"default\",\n      \"index\": 0,\n      \"balance\": {\n        \"spendable\": \"0.00000000\",\n        \"confirming\": \"0.00000000\",\n        \"pending\": \"0.00000000\",\n        \"maturing\": \"0.00000000\",\n        \"locked\": \"0.00000000\",\n        \"total\": \"0.00000000\"\n      }\n    }\n  ]\n}"}]}
+  steps={[{"lead": null, "text": [{"t": "text", "v": "Start serve on a socket in the current directory; it reads the wallet password as "}, {"t": "code", "v": "lepic"}, {"t": "text", "v": " does."}], "cmd": "lepic serve --socket ./w.sock &"}, {"lead": null, "text": [{"t": "text", "v": "Ask serve for its status."}], "cmd": "curl --unix-socket ./w.sock http://lepic/api/v1/status", "answer": "{\n  \"version\": \"0.6.6\",\n  \"uptime_s\": 5,\n  \"listeners\": {\n    \"epicbox\": {\n      \"state\": \"connected\",\n      \"relays\": [\n        {\n          \"host\": \"relay.example:443\",\n          \"group\": \"wallet\",\n          \"state\": \"attached\",\n          \"push\": true,\n          \"connected_since\": \"2026-11-11T02:55:09.512041201Z\"\n        }\n      ]\n    }\n  },\n  \"node\": {\n    \"tip_height\": 3412790,\n    \"tip_changed_at\": \"2026-11-11T02:54:31.226402118Z\"\n  },\n  \"payments\": {\n    \"open\": {\n      \"needs_approval\": 0,\n      \"awaiting_answer\": 0,\n      \"finalized\": 0,\n      \"posted\": 0\n    }\n  },\n  \"refresh\": {\n    \"failures\": 0,\n    \"last_success_at\": \"2026-11-11T02:55:09.797663717Z\"\n  },\n  \"collect\": {\n    \"failures\": 0,\n    \"last_success_at\": \"2026-11-11T02:55:09.816610725Z\"\n  },\n  \"requests\": {\n    \"served\": 0,\n    \"in_flight\": 1,\n    \"refused\": 0\n  }\n}"}, {"lead": null, "text": [{"t": "text", "v": "Read the accounts and their balances."}], "cmd": "curl --unix-socket ./w.sock http://lepic/api/v1/accounts", "answer": "{\n  \"items\": [\n    {\n      \"label\": \"default\",\n      \"index\": 0,\n      \"balance\": {\n        \"spendable\": \"0.00000000\",\n        \"confirming\": \"0.00000000\",\n        \"pending\": \"0.00000000\",\n        \"maturing\": \"0.00000000\",\n        \"locked\": \"0.00000000\",\n        \"total\": \"0.00000000\"\n      }\n    }\n  ]\n}"}]}
 />
+
+## Paying out safely (pools, exchanges, services)
+
+A service that pays out coins (a pool paying miners, an exchange paying withdrawals) follows four
+rules. They keep one payout from becoming two payments.
+
+1. **Send an `id` on every payment that moves coins.** Use a random version-4 UUID, and store it
+   with the payout's own row before the first call. A create without an `id` that times out can
+   still have made a payment, and its answer names none.
+2. **After a timeout or a lost answer, repeat the same request with the same `id`, or read
+   `GET /payments/{id}`.** Never create a new payment for the same payout. The same `id` with the
+   same body answers 200 with the stored payment. See [Repeating a create](#repeating-a-create).
+3. **A payment stays open and can still complete later.** A send in `awaiting_answer` finishes
+   when the receiver answers, until it expires (10,080 blocks, about 7 days, unless `ttl_blocks`
+   says otherwise) or you cancel it. A payout that looks lost is not lost.
+4. **To give up on a payout, cancel it first.** Call `POST /payments/{id}/cancel` while it is
+   `awaiting_answer` or `finalized`, and check that its `state` is `cancelled`. Only then pay
+   again, under a new `id`. A `posted` send cannot be cancelled (409 `use_recover`); see
+   [Recover a send](#recover-a-send).
+
+The same payout, safe to retry. The `id` is made once and every attempt reuses it:
+
+```bash
+PAYOUT_ID=$(uuidgen -r)   # made once, stored with the payout row
+body="{\"id\":\"$PAYOUT_ID\",\"to\":\"KEY@HOST\",\"amount\":\"1.5\"}"
+while :; do
+  code=$(curl -s --max-time 30 -o reply.json -w '%{http_code}' --unix-socket ./w.sock \
+    -H 'content-type: application/json' -d "$body" http://lepic/api/v1/payments)
+  case $code in
+    200|201) break ;;                 # the payment: read its state
+    000|409|5??) sleep 10 ;;          # no answer, in_progress, busy, node trouble: same call again
+    *) echo "refused: $code" >&2; break ;;  # made nothing; fix the body, same id
+  esac
+done
+```
+
+On a 409 `in_progress` or a 503 `busy`, wait for `Retry-After`. To look instead of repeating, call
+`GET /payments/{id}`.
+
+A 404 from `GET /payments/{id}` is one of two things. Read `code`:
+
+| `code` | Meaning | What to do |
+|---|---|---|
+| `payment_declined` | The receiver declined a send of yours. `declined_at` says when, and `declined_note` carries its words when it gave any. Nothing was paid. | Treat the payout as refused. A new attempt needs a new `id`. |
+| `not_found` | Serve holds no payment under that `id`. It answers this for an `id` never sent, and also while a create under it is still being made. | Repeat the create with the same `id`: it makes the payment or returns the one that exists. |
+
+Do not treat every 404 as declined. A client that does, and pays again after a `not_found`, can
+pay twice.
+
+With the CLI, the same rules hold with `--slate-id`:
+
+```bash
+SLATE=$(uuidgen -r)   # made once, stored with the payout row
+lepic tx send 1.5 --to KEY@HOST --slate-id "$SLATE"
+```
+
+After a crash or a lost reply, run the same command again: it sends nothing new and reports the
+first send with `repeated: true`. `lepic tx show --slate-id "$SLATE"` reads it. To give up,
+`lepic tx cancel TX_ID` it, then send again under a new slate id. A `tx send` without
+`--slate-id` makes a new payment on every run. See [Send](../../cli/index.mdx#send).
 
 ## Payment lifecycle
 
@@ -34,7 +94,7 @@ A payment is one object, whatever its kind: a send, an invoice you issue or pay,
 scan found. Its `state` moves like this:
 
 <PaymentLifecycle
-  states={[{"name": "needs_approval", "meaning": [{"t": "text", "v": "An invoice someone handed you, held until you approve or decline it. Nothing is spent. Past its expiry height it drops out of the list."}], "actions": [{"name": "approve", "method": "post", "path": "/payments/{id}/approve", "href": "/developers/lepic/api/v1/explorer/#approvePayment", "note": []}, {"name": "decline", "method": "post", "path": "/payments/{id}/decline", "href": "/developers/lepic/api/v1/explorer/#declinePayment", "note": []}], "none": null}, {"name": "awaiting_answer", "meaning": [{"t": "text", "v": "The slate went out and the other side has not answered. A send you made, an invoice you issued, a payment you received or an invoice you approved."}], "actions": [{"name": "deliver", "method": "post", "path": "/payments/{id}/deliver", "href": "/developers/lepic/api/v1/explorer/#deliverPayment", "note": [{"t": "text", "v": "before its cutoff height for an outgoing payment not yet delivered or an epic1 payment whose post is "}, {"t": "code", "v": "uncertain"}, {"t": "text", "v": " or "}, {"t": "code", "v": "failed"}]}, {"name": "cancel", "method": "post", "path": "/payments/{id}/cancel", "href": "/developers/lepic/api/v1/explorer/#cancelPayment", "note": []}], "none": null}, {"name": "finalized", "meaning": [{"t": "text", "v": "The answer arrived and the transaction is built. Serve posts it to the node by itself."}], "actions": [{"name": "post", "method": "post", "path": "/payments/{id}/post", "href": "/developers/lepic/api/v1/explorer/#postPayment", "note": [{"t": "text", "v": "until its expiry height"}]}, {"name": "cancel", "method": "post", "path": "/payments/{id}/cancel", "href": "/developers/lepic/api/v1/explorer/#cancelPayment", "note": []}, {"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send"}]}], "none": null}, {"name": "posted", "meaning": [{"t": "text", "v": "The node took the transaction."}], "actions": [{"name": "post", "method": "post", "path": "/payments/{id}/post", "href": "/developers/lepic/api/v1/explorer/#postPayment", "note": [{"t": "text", "v": "until its expiry height"}]}, {"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send"}]}], "none": null}, {"name": "confirmed", "meaning": [{"t": "text", "v": "The transaction is on the chain. Within 1,440 blocks of its confirmation, a reorg that takes it off the chain reopens it: serve moves it back to "}, {"t": "code", "v": "posted"}, {"t": "text", "v": " ("}, {"t": "code", "v": "received"}, {"t": "text", "v": " for a payment you received, "}, {"t": "code", "v": "sent"}, {"t": "text", "v": " for a send not yet posted) and raises "}, {"t": "code", "v": "payment.state_changed"}, {"t": "text", "v": "."}], "actions": [], "none": "none"}, {"name": "cancelled", "meaning": [{"t": "text", "v": "Ended without a transaction. "}, {"t": "code", "v": "state_reason"}, {"t": "text", "v": " is "}, {"t": "code", "v": "by_us"}, {"t": "text", "v": ", "}, {"t": "code", "v": "by_them"}, {"t": "text", "v": ", or "}, {"t": "code", "v": "recovered"}, {"t": "text", "v": " once a recovery is done."}], "actions": [{"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send whose inputs are still held for it"}]}], "none": null}, {"name": "declined", "meaning": [{"t": "text", "v": "One side refused the invoice. "}, {"t": "code", "v": "state_reason"}, {"t": "text", "v": " says which. A send this wallet made that its receiver declines is erased instead: no payment is left, "}, {"t": "code", "v": "GET /payments/{id}"}, {"t": "text", "v": " answers 404 "}, {"t": "code", "v": "payment_declined"}, {"t": "text", "v": ", and "}, {"t": "code", "v": "payment.declined"}, {"t": "text", "v": " is raised."}], "actions": [], "none": "none"}, {"name": "expired", "meaning": [{"t": "text", "v": "Ended at its expiry height. "}, {"t": "code", "v": "state_reason"}, {"t": "text", "v": " is "}, {"t": "code", "v": "expired_no_answer"}, {"t": "text", "v": " when the answer to a payment or invoice you started never came, "}, {"t": "code", "v": "expired_not_mined"}, {"t": "text", "v": " when it was answered but not mined, "}, {"t": "code", "v": "expired_rejected_by_node"}, {"t": "text", "v": " for a send whose every push the node's pool refused, and "}, {"t": "code", "v": "expired_orphaned"}, {"t": "text", "v": " for a block reward whose block a reorganisation replaced (see "}, {"t": "link", "v": [{"t": "text", "v": "Coinbase outputs"}], "href": "#coinbase-outputs"}, {"t": "text", "v": ")."}], "actions": [{"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send whose inputs are still held for it"}]}], "none": null}]}
+  states={[{"name": "needs_approval", "meaning": [{"t": "text", "v": "An invoice someone handed you, held until you approve or decline it. Nothing is spent. Past its expiry height it drops out of the list."}], "actions": [{"name": "approve", "method": "post", "path": "/payments/{id}/approve", "href": "/developers/lepic/api/v1/explorer/#approvePayment", "note": []}, {"name": "decline", "method": "post", "path": "/payments/{id}/decline", "href": "/developers/lepic/api/v1/explorer/#declinePayment", "note": []}], "none": null}, {"name": "awaiting_answer", "meaning": [{"t": "text", "v": "The slate went out and the other side has not answered. A send you made, an invoice you issued, a payment you received or an invoice you approved."}], "actions": [{"name": "deliver", "method": "post", "path": "/payments/{id}/deliver", "href": "/developers/lepic/api/v1/explorer/#deliverPayment", "note": [{"t": "text", "v": "before its cutoff height for an outgoing payment not yet delivered or an epic1 payment whose post is "}, {"t": "code", "v": "uncertain"}, {"t": "text", "v": " or "}, {"t": "code", "v": "failed"}]}, {"name": "cancel", "method": "post", "path": "/payments/{id}/cancel", "href": "/developers/lepic/api/v1/explorer/#cancelPayment", "note": []}], "none": null}, {"name": "finalized", "meaning": [{"t": "text", "v": "The answer arrived and the transaction is built. Serve posts it to the node by itself."}], "actions": [{"name": "post", "method": "post", "path": "/payments/{id}/post", "href": "/developers/lepic/api/v1/explorer/#postPayment", "note": [{"t": "text", "v": "until its expiry height"}]}, {"name": "cancel", "method": "post", "path": "/payments/{id}/cancel", "href": "/developers/lepic/api/v1/explorer/#cancelPayment", "note": []}, {"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send"}]}], "none": null}, {"name": "posted", "meaning": [{"t": "text", "v": "The node took the transaction."}], "actions": [{"name": "post", "method": "post", "path": "/payments/{id}/post", "href": "/developers/lepic/api/v1/explorer/#postPayment", "note": [{"t": "text", "v": "until its expiry height"}]}, {"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send"}]}], "none": null}, {"name": "confirmed", "meaning": [{"t": "text", "v": "The transaction is on the chain. Within 1,440 blocks of its confirmation, a reorg that takes it off the chain reopens it: serve moves it back to "}, {"t": "code", "v": "posted"}, {"t": "text", "v": " ("}, {"t": "code", "v": "received"}, {"t": "text", "v": " for a payment you received, "}, {"t": "code", "v": "sent"}, {"t": "text", "v": " for a send not yet posted) and raises "}, {"t": "code", "v": "payment.state_changed"}, {"t": "text", "v": "."}], "actions": [], "none": "none"}, {"name": "cancelled", "meaning": [{"t": "text", "v": "Ended without a transaction. "}, {"t": "code", "v": "state_reason"}, {"t": "text", "v": " is "}, {"t": "code", "v": "by_us"}, {"t": "text", "v": ", "}, {"t": "code", "v": "by_them"}, {"t": "text", "v": ", or "}, {"t": "code", "v": "recovered"}, {"t": "text", "v": " once a recovery is done."}], "actions": [{"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send whose inputs are still held for it"}]}], "none": null}, {"name": "declined", "meaning": [{"t": "text", "v": "One side refused the invoice. "}, {"t": "code", "v": "state_reason"}, {"t": "text", "v": " says which. A send this wallet made that its receiver declines is erased instead: no payment is left, "}, {"t": "code", "v": "GET /payments/{id}"}, {"t": "text", "v": " answers 404 "}, {"t": "code", "v": "payment_declined"}, {"t": "text", "v": " with "}, {"t": "code", "v": "declined_at"}, {"t": "text", "v": " and, when the receiver gave one, "}, {"t": "code", "v": "declined_note"}, {"t": "text", "v": ", and "}, {"t": "code", "v": "payment.declined"}, {"t": "text", "v": " is raised with the same two fields."}], "actions": [], "none": "none"}, {"name": "expired", "meaning": [{"t": "text", "v": "Ended at its expiry height. "}, {"t": "code", "v": "state_reason"}, {"t": "text", "v": " is "}, {"t": "code", "v": "expired_no_answer"}, {"t": "text", "v": " when the answer to a payment or invoice you started never came, "}, {"t": "code", "v": "expired_not_mined"}, {"t": "text", "v": " when it was answered but not mined, "}, {"t": "code", "v": "expired_rejected_by_node"}, {"t": "text", "v": " for a send whose every push the node's pool refused, "}, {"t": "code", "v": "expired_orphaned"}, {"t": "text", "v": " for a block reward whose block a reorganisation replaced (see "}, {"t": "link", "v": [{"t": "text", "v": "Coinbase outputs"}], "href": "#coinbase-outputs"}, {"t": "text", "v": "), and "}, {"t": "code", "v": "expired_inputs_reorged"}, {"t": "text", "v": " for a send whose inputs a reorganisation took and that were still gone 60 blocks later (ADR 0071)."}], "actions": [{"name": "recover", "method": "post", "path": "/payments/{id}/recover", "href": "/developers/lepic/api/v1/explorer/#recoverPayment", "note": [{"t": "text", "v": "for a send whose inputs are still held for it"}]}], "none": null}]}
   start={["needs_approval", "awaiting_answer"]}
   end={["needs_approval", "confirmed", "cancelled", "declined", "expired"]}
   moves={[{"from": "needs_approval", "to": "awaiting_answer", "label": "approve"}, {"from": "needs_approval", "to": "declined", "label": "decline"}, {"from": "awaiting_answer", "to": "finalized", "label": "answer arrives"}, {"from": "awaiting_answer", "to": "confirmed", "label": "other side posts, mined"}, {"from": "awaiting_answer", "to": "cancelled", "label": "cancel"}, {"from": "awaiting_answer", "to": "declined", "label": "other side declines an invoice"}, {"from": "awaiting_answer", "to": "expired", "label": "expiry height passes"}, {"from": "finalized", "to": "posted", "label": "post"}, {"from": "finalized", "to": "confirmed", "label": "mined"}, {"from": "finalized", "to": "cancelled", "label": "cancel"}, {"from": "finalized", "to": "cancelled", "label": "recovered"}, {"from": "finalized", "to": "expired", "label": "issued invoice or refused send, expiry height passes"}, {"from": "posted", "to": "confirmed", "label": "mined"}, {"from": "posted", "to": "cancelled", "label": "recovered"}, {"from": "posted", "to": "expired", "label": "issued invoice, expiry height passes"}, {"from": "cancelled", "to": "confirmed", "label": "mined after all"}, {"from": "expired", "to": "confirmed", "label": "mined after all"}, {"from": "confirmed", "to": "posted", "label": "a reorg took it off the chain"}]}
@@ -447,8 +507,8 @@ curl --unix-socket ./w.sock -H 'content-type: application/json' \
   http://lepic/api/v1/payments
 ```
 
-A repeat of a send its receiver declined answers 404 `payment_declined` with `declined_at`, and
-stores nothing.
+A repeat of a send its receiver declined answers 404 `payment_declined` with `declined_at` and
+`declined_note` (when the receiver gave a note), and stores nothing.
 
 The answer is 201 with the payment in `awaiting_answer`. When the other wallet answers, serve
 finishes and posts it by itself.
@@ -653,7 +713,7 @@ in `config.toml`, or by their `LEPIC_*` variables (see
 | Key | Meaning |
 |---|---|
 | `webhook_url` | The endpoint. `https://` only |
-| `webhook_secret_file` | A file only its owner can read, one `whsec_` secret per line |
+| `webhook_secret_file` | A file only its owner can read, one `whsec_` secret per line. It also signs the payment check, so it is valid with either URL |
 | `webhook_types` | The event types to send, as `GET /events` takes them. All when unset. `events.skipped` is always sent as well, so a filter holds at most 31 patterns unless it names it |
 | `webhook_allow_private` | `true` allows `http://` and a loopback, private or link-local address |
 
@@ -686,6 +746,45 @@ curl --unix-socket ./w.sock -H 'content-type: application/json' \
 
 The [explorer](/developers/lepic/api/v1/explorer/) has the retry schedule,
 the address ranges serve refuses, and the fields of `data.object` in a webhook.
+
+## Payment check
+
+Serve can ask the service before the wallet signs a new payment nobody asked for (ADR 0072). It
+is off unless `payment_check_url` is set; then every such payment waits for the answer, for 10 s
+at most.
+
+| Key | Meaning |
+|---|---|
+| `payment_check_url` | The endpoint. `https://` only |
+| `payment_check_allow_private` | `true` allows `http://` and a loopback, private or link-local address |
+| `webhook_secret_file` | Required with `payment_check_url`; the webhook's secret file signs the request |
+
+The wallet asks once per new slate id, on the legacy Epicbox address, the HTTP and Tor foreign
+API, an epic1 address and a paired contact's slot, after `refuse_unsolicited_payments` and the open
+receipt caps. Its own sends and invoices, and payments the owner takes by hand, are not asked. The
+request is a POST with the webhook's headers and signature (`webhook-id` is `chk_`, the slate id,
+`_` and a number new for each request):
+
+```json
+{"type": "payment.check",
+ "data": {"id": "<slate id>", "account": "default", "amount": "12.50000000",
+          "their_message": "order 1042", "via": "epicbox",
+          "counterparty": {"address": "es…@epicbox.example"}}}
+```
+
+`via` is `epicbox`, `http`, `tor`, `epic1` or `contact`. `counterparty` is `{"address": …}`, or for
+`contact` `{"contact_id": "<hex id>"}`, or `{}` when the lane names no sender. Checks run one at a
+time, each with a 10 s limit, so a slow service delays the payers behind it. Answer within 10 s (5 s to connect) with
+status 200 and `{"decision": "take"}`, or `{"decision": "refuse", "note": "Order 1042 is 12.5 EPIC"}`.
+The note is at most 120 bytes without control characters; a longer one is cut. Anything
+else (another status, a timeout, a body serve cannot read, a service that is down) means take:
+serve logs a warning without the body and the wallet takes the payment as it does with no check
+set. Over the legacy Epicbox address a refusal sends nothing back; over
+HTTP and Tor the payer's request fails at once with the note; an epic1 or contact payer gets a
+`declined` notice with it. With `connection_mode` or a Tor that expects Tor, a check elsewhere
+than this computer cannot be asked and every payment would be taken unchecked, so serve does not
+start unless `http_direct` is set; the same goes for an offline wallet. The request and answer are in the
+[OpenAPI document](/developers/lepic/api/v1/explorer/) under `webhooks`.
 
 ## Errors
 
