@@ -24,7 +24,7 @@ connections.
 - The connection to the node goes through Tor, unless the node runs on this computer or your local
   network.
 - The app's own requests go through Tor: the status site, the price, the update check and problem
-  reports. The price then comes from BT LABS' copy, never from CoinGecko directly.
+  reports. The [price list](prices.md) comes from BT LABS, over Tor.
 - A send to a `.onion` address goes through Tor (**Link · Tor**).
 - The wallet has a Tor address of its own, ending in `.onion`. Other wallets can pay straight to
   it, from anywhere, with nothing to forward on the router. Receiving at it works while the app is
