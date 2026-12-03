@@ -115,5 +115,5 @@ More in [Privacy](privacy.md).
 
 Turn off **Show prices** under **Settings › Appearance**. The wallet then makes no price requests,
 shows no values under amounts, and removes the price from the status bar and the price page. The
-**Currency** row stays, greyed, with **Show prices is off**. Turning prices on again shows
-**Prices are on. The wallet downloads a signed price list from BT Labs.**
+**Currency** row stays, greyed, with **Show prices is off**. Turning prices on again shows the notice
+**Prices come from BT Labs. The whole price list is fetched, so the chosen currency stays on this device.**
