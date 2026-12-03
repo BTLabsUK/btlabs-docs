@@ -23,7 +23,7 @@ const sidebars = {
     {
       type: 'category',
       label: 'Network and privacy',
-      items: ['users/nodes', 'users/epicbox', 'users/tor', 'users/network-modes', 'users/privacy'],
+      items: ['users/nodes', 'users/epicbox', 'users/tor', 'users/network-modes', 'users/prices', 'users/privacy'],
     },
     {
       type: 'category',
@@ -38,6 +38,7 @@ const sidebars = {
   developers: [
     'developers/index',
     'developers/architecture',
+    'developers/rates-api',
     {
       type: 'category',
       label: 'LEPIC',

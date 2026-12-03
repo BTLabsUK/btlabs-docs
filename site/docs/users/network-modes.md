@@ -11,7 +11,7 @@ choice. Off **Normal**, a mark on Home or the title bar names the mode: tap it t
 
 | Mode | What connects |
 | --- | --- |
-| **Normal** | Node, Epicbox, Link, the status site, price and update checks. The default. |
+| **Normal** | Node, Epicbox, Link, the status site, [price](prices.md) and update checks. The default. |
 | **Tor only** | The same, with every connection through [Tor](tor.md). |
 | **Node only** | Only the node in use. |
 | **Kill switch** | Nothing, the node included. |

@@ -64,8 +64,15 @@ No. Tor is off by default and optional. There are also builds with Tor left out.
 
 ## What does the app send to BT LABS?
 
-Only what is listed on [Privacy](privacy.md): requests to the status site, the update check, the
-signed settings file, and a problem report when you send one. The app contains no analytics code.
+Only what is listed on [Privacy](privacy.md): requests to the status site and the signed price
+list, the update check, the signed settings file, and a problem report when you send one. The app contains no analytics code.
+
+## Which currencies can the wallet show?
+
+About 160 currencies, seven major coins, and gold and silver, with names in the app's six languages.
+Choose one under **Settings › Appearance › Currency**. Prices come from BT Labs and the wallet
+downloads the whole list, so the server does not learn your choice. See
+[Prices and currencies](prices.md).
 
 ## Can I test without real money?
 

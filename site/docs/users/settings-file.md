@@ -6,7 +6,7 @@ description: The file that holds the Node and Epicbox lists and three switches.
 # The settings file
 
 One file holds your Node and Epicbox lists and three switches: the status site, the update check and
-prices. Everything else comes with the app.
+[prices](prices.md). Everything else comes with the app.
 
 On the phone the file is changed in the app, not by hand. On the desktop you can also edit it.
 
