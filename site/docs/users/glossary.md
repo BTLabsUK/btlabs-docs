@@ -23,6 +23,7 @@ The terms as the app writes them, in alphabetical order.
 - **EPIC**: The coin of Epic Cash.
 - **Epicbox**: The server of the Legacy Epicbox address. It carries payment messages between wallets and holds them while the other wallet is offline. See [Epicbox](epicbox.md).
 - **Export wallet data**: Saves history, notes, contacts, invoices and settings in an encrypted wallet data file (`.wfeh`). See [Backups and wallet data](backups.md).
+- **Favourites**: The currencies you starred in the currency list. They stay at the top of the list and on the EPIC price page. See [Prices and currencies](prices.md#favourites).
 - **Held by**: Coins a linked device is spending, held on this device until its payment ends.
 - **Invoice**: A request to be paid, from a verified contact. See [Contacts, pairing and invoices](pairing.md#invoices).
 - **Keys changed**: A paired contact's keys are different. Sealing and invoices pause until you choose.
@@ -41,6 +42,7 @@ The terms as the app writes them, in alphabetical order.
 - **Pair, Paired, Verified**: Linking your wallet once with a contact's, so payments, files and invoices between you are sealed. Verified means the words were checked together, or an in-person or domain proof was done. See [Pairing](pairing.md).
 - **Paired address, Public address**: The two addresses Send offers for a paired contact. See [After pairing](pairing.md#after-pairing).
 - **Payment link, request link**: The epic1 address as a link. A request link adds an amount or a message that fill in the payer's Send screen. See [epic1 addresses and links](epic1.md#links).
+- **Prices, Show prices**: The value of an amount in the chosen currency, and the switch for it under Settings › Appearance. See [Prices and currencies](prices.md).
 - **Recheck balance**: Reads the whole blockchain again for this wallet's outputs.
 - **Recovery phrase**: The 24 words that are the backup and the key to the money. See [Recovery phrase](recovery-phrase.md).
 - **Restored, Found by recheck, Found on the chain**: Payments the wallet found on the blockchain after a restore or a recheck.
