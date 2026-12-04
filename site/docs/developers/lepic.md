@@ -283,6 +283,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 The full wallet (create or restore, scan, send and receive) is the `lepic-wallet` engine with its
 ports. A Flutter app uses it through [lepic-flutter](lepic-flutter.md).
 
+## Background and network changes
+
+`EpicWallet` has three synchronous calls that control the relay sockets:
+
+| Call | Use |
+|---|---|
+| `pause_network` | when the app goes to the background and nothing waits on the relay |
+| `resume_network` | when the app comes back |
+| `reconnect_network` | after a change of network, where the system may have cut a socket without a sign of it |
+
+`pause_network` closes every relay socket of the wallet and keeps them closed until
+`resume_network`: the mailbox sessions of payments and contacts, and the listener's. The
+sessions, their mailboxes and the listener's subscription stay. They report `Paused`
+(`EpicboxSessionState::Paused`, `ListenerEventKind::Paused`, `TransportState::Paused`) and no
+`Disconnected`. The mail check starts no network work while paused.
+
+`resume_network` connects every socket at once, with no wait from earlier failures. The listener
+reports `Connected`, and the mail check runs one tick. `reconnect_network` closes every relay
+socket and dials it again at once. Mail is not lost: the mailboxes hold it for the next socket.
+
+Node connections and Tor are not paused, and a send still posts. Pausing when already paused,
+resuming when not paused, and `reconnect_network` while paused do nothing. All three do nothing
+on a locked wallet, and a lock ends a pause. The three calls turn
+`lepic_epicbox::NetworkPause`, the switch every relay client of a wallet shares.
+
+The log records `network paused` (with the number of open mailbox sockets), `network resumed` and
+`network reconnect`. A socket closed for a pause or a reconnect is logged with the loss code
+`paused` or `reconnect` and counts no lost connection.
+
 ## Related pages
 
 - [Architecture](architecture.md): the layers, ports and main flows.

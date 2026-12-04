@@ -92,6 +92,23 @@ The [usage guide](https://github.com/BTLabsUK/lepic-flutter/blob/main/doc/guide.
 repository covers the calls in detail: transactions over HTTP and Tor, invoices, contact pairing,
 epic1 links, slates as QR codes, offline sessions, and the mapping from the app's earlier binding.
 
+### Background and network changes
+
+Three synchronous calls control the relay sockets:
+
+| Call | Use |
+|---|---|
+| `pauseNetwork()` | when the app goes to the background and nothing waits on the relay |
+| `resumeNetwork()` | when the app comes back |
+| `reconnectNetwork()` | after a change of network, where the system may have cut a socket without a sign of it |
+
+While paused, the listener, the transport and the mailbox sessions report `paused` (in
+`ListenerEventKind`, `TransportState` and `EpicboxSessionState`) and no `disconnected`. Their
+mailboxes and the listener's subscription stay. `resumeNetwork()` connects every socket at once and
+the listener reports `connected`. Node connections and Tor are not paused, and a send still posts.
+Each call does nothing when it does not apply, and on a locked wallet; `lock()` ends a pause. The
+guide has the details.
+
 The app signs and keeps payment proofs for epic1 payments through LEPIC. `epic1Proof(txId:)`
 returns a payment's proof, `epic1ProofVerify(proof:, onChain:)` checks one, and
 `epic1Pay(..., requireProof: true)` cancels a payment unless the payee's genuine answer brings a
