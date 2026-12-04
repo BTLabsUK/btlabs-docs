@@ -308,8 +308,11 @@ resuming when not paused, and `reconnect_network` while paused do nothing. All t
 on a locked wallet, and a lock ends a pause. The three calls turn
 `lepic_epicbox::NetworkPause`, the switch every relay client of a wallet shares.
 
-The log records `network paused` (with the number of open mailbox sockets), `network resumed` and
-`network reconnect`. A socket closed for a pause or a reconnect is logged with the loss code
+The log records `network paused` (with the number of open mailbox sockets), then one `network
+paused a mailbox session` line per session with its `mailbox_host`, `group` and `state`, and
+`network resumed` and `network reconnect`. A call that does nothing logs `network pause ignored`,
+`network resume ignored` or `network reconnect ignored` with its `reason`: `locked`,
+`already_paused`, `not_paused` or `paused`. A socket closed for a pause or a reconnect is logged with the loss code
 `paused` or `reconnect` and counts no lost connection.
 
 ## Related pages
