@@ -50,5 +50,7 @@ The apps contain no advertising or analytics code, and no push notifications.
 ## Logs and problem reports
 
 Logs stay on the device. **Report a problem** sends a description. Logs go along only if you attach
-them, with the recovery phrase, PIN and other secrets removed first. The report screen shows what is
-sent before you send it.
+them, with the recovery phrase, PIN, keys, passwords, slates and amounts removed first. The logs
+name the servers the wallet used (nodes and Epicbox relays, your own included) and show wallet
+addresses by their first 6 and last 4 characters, so support can see which server failed and
+why. The report screen shows what is sent before you send it.

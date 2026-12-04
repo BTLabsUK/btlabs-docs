@@ -79,7 +79,8 @@ boundary.
   no key crosses the binding.
 - **Logs.** Secret types redact themselves, and a test checks that known secrets never appear in
   captured output. A support bundle keeps only the values of log fields that say nothing about
-  keys, amounts or addresses. Field names and rules are in LEPIC's
+  keys or amounts. Host names and IP addresses stay in clear, error reasons are kept in full, and
+  addresses show their first 6 and last 4 characters. Field names and rules are in LEPIC's
   [logging guide](https://github.com/BTLabsUK/lepic/blob/main/docs/logging.md).
 
 ## Untrusted input
