@@ -233,8 +233,8 @@ The API stays the same in both builds, so one generated binding serves both. Wit
 
 - `start_tor`, `refresh_tor`, `onion_address`, `previous_onion_address`, `send_tor` and
   `resend_tor` fail with `Unsupported`.
-- `tor_status` is `Off`; `epicbox_over_tor` and `node_over_tor` read `false` and their setters
-  change nothing, so the relay and the node are always reached directly.
+- `tor_status` is `Off`; `epicbox_over_tor`, `epicbox_through_tor` and `node_over_tor` read
+  `false` and the setters change nothing, so the relay and the node are always reached directly.
 - `validate_onion_address` is `false` for every address.
 
 `cargo xtask mobile --package` writes a `FEATURES` file next to each library so the binding's
