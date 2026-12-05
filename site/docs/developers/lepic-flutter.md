@@ -82,8 +82,8 @@ final wallet = await EpicWallet.create(
   `alreadyCancelled` or `spentElsewhere` (another wallet on the phrase spent its coins). A send
   that left the wallet throws `needsSpendBack` (code 127) instead; `TransactionDetails.needsSpendBack`
   says so in advance. Spend it back with `recoverTransaction`, which returns a `RecoverResult`
-  (outcome `recovering` or `spentElsewhere`, and the transaction). A node that could not read its
-  pool throws `poolUnread` (code 128), and nothing changes.
+  (outcome `recovering` or `spentElsewhere`, and the transaction). When the node's pool
+  cannot be read, the call throws `poolUnread` (code 128), and nothing changes.
 - A rescan from height 0 fills `ScanResult.report` (`ScanReport`): the balance on chain, what it
   decided, and each open payment as a `ScanConflict` with its `ConflictAction`, or a
   `ScanKeptReason` when it was kept. `WalletSummary.skippedPayments` counts payments the last
