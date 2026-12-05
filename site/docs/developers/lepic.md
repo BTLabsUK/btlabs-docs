@@ -74,13 +74,16 @@ is. A send the relay refuses because it was cancelled exits with code 7, and
 `lepic serve` reports it as the error code `cancelled_on_relay`. A cancel asks the chain first, and `outcome`
 says what happened: `cancelled`, `already_cancelled`, or `spent_elsewhere` when another wallet on
 the phrase spent its coins. A send that left the wallet is not cancelled: a posted send, or a
-finalized one with a push the node did not refuse. It exits with code 7 and a hint naming
-`tx recover`. `tx recover` prints `outcome` `recovering`, or `spent_elsewhere` with exit code 0.
+finalized one with a push the node did not refuse, or a payment of an invoice this wallet signed
+(the issuer may still post it). It exits with code 7 and a hint naming
+`tx recover`. `tx recover` prints `outcome` `recovering`, or `spent_elsewhere` with exit code 0. An invoice not yet signed, and an invoice this wallet issued, are cancelled plainly.
 `POST /payments/{id}/cancel` in `lepic serve` refuses such a send with 409 `use_recover`, and its
 `actions` list no `cancel`; otherwise it cancels in the wallet, then asks the relay once, and the
 relay's answer does not change the result. `lepic wallet scan` from height 0 prints a `report` of
 the payments still open and what it did with each: listed, cancelled, confirmed, spending back, or
-kept with a reason. The protocol
+kept with a reason.
+
+Every push of a transaction goes through the stem phase unless the setting `fluff` (`LEPIC_FLUFF`, `config.toml`) is on, which pushes to all peers at once. `--fluff` does the same for one command: `tx send`, `tx finalize`, `tx post`, `tx resend`, `tx recover`, `wallet consolidate`, the in-person finalize and `contact open-sealed`. In Rust the wallet's value is `Wallet::set_push_propagation(Propagation)` and `Wallet::push_propagation()`; it is `Stem` on every open and is not stored. In `lepic serve` the body field `fluff` does the same on `POST /payments`, `/payments/{id}/post`, `/payments/{id}/deliver`, `/payments/{id}/recover`, `/open` and `/outputs/consolidate`. A choice made per call wins; otherwise the wallet's value applies. The protocol
 is described in
 [docs/compat/epicbox.md](https://github.com/BTLabsUK/lepic/blob/main/docs/compat/epicbox.md).
 

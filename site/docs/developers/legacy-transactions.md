@@ -96,7 +96,7 @@ These were dropped in the unreleased work; the
 
 `lepic tx cancel` frees a send's inputs, and asks an Epicbox relay of 3.1.0 or later to drop the
 slate first. It asks the chain first, and a send that left the wallet, posted or pushed
-without a refusal, is refused with a hint naming `lepic tx recover`
+without a refusal, or a payment of an invoice this wallet signed, is refused with a hint naming `lepic tx recover`
 ([After the send](https://github.com/BTLabsUK/lepic/blob/main/docs/cli.md#after-the-send)).
 A V2 slate has no TTL field, so the wallet keeps the `--ttl-blocks` height itself and expires an
 unanswered send at refresh. A finalized or posted send expires at the same cutoff once neither the

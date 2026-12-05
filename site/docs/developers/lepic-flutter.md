@@ -80,8 +80,10 @@ final wallet = await EpicWallet.create(
   cancelled in the wallet.
 - `cancelTransaction` asks the chain first and returns a `CancelOutcome`: `cancelled`,
   `alreadyCancelled` or `spentElsewhere` (another wallet on the phrase spent its coins). A send
-  that left the wallet throws `needsSpendBack` (code 127) instead; `TransactionDetails.needsSpendBack`
-  says so in advance. Spend it back with `recoverTransaction`, which returns a `RecoverResult`
+  that left the wallet, and the payment of an invoice this wallet signed, throw `needsSpendBack`
+  (code 127) instead; `TransactionDetails.needsSpendBack` says so in advance (`recoverable` is true
+  for the same payments). Once a recovery is stored, the wallet no longer offers the payment and
+  refuses a resend of it. Spend it back with `recoverTransaction`, which returns a `RecoverResult`
   (outcome `recovering` or `spentElsewhere`, and the transaction). When the node's pool
   cannot be read, the call throws `poolUnread` (code 128), and nothing changes.
 - A rescan from height 0 fills `ScanResult.report` (`ScanReport`): the balance on chain, what it
@@ -119,6 +121,12 @@ mailboxes and the listener's subscription stay. `resumeNetwork()` connects every
 the listener reports `connected`. Node connections and Tor are not paused, and a send still posts.
 Each call does nothing when it does not apply, and on a locked wallet; `lock()` ends a pause. The
 guide has the details.
+
+`setPushPropagation(propagation:)` and `pushPropagation()` (the enum `Propagation`: `stem` or `fluff`)
+set and read how the wallet pushes its transactions to its node. A wallet is on `stem` when it opens
+and nothing is stored, so the app sets it after each open. Every push the binding makes follows the
+wallet's value: the explicit finalizes, `repostTransaction`, `sendToSelf` and `recoverTransaction`,
+which pushed by `fluff` before.
 
 The app signs and keeps payment proofs for epic1 payments through LEPIC. `epic1Proof(txId:)`
 returns a payment's proof, `epic1ProofVerify(proof:, onChain:)` checks one, and
