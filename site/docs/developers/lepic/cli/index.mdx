@@ -1434,7 +1434,8 @@ the commands that finish or give up that transaction, in the order to try them: 
 send lists `lepic tx resend N --to <ADDRESS>` and `lepic tx cancel N`, a finalized transaction the
 node refused lists `lepic tx post N` and `lepic tx cancel N`, one whose push got any other answer
 lists `lepic tx post N` and `lepic tx recover N` (the node may hold it), and an undelivered invoice lists
-only `lepic tx cancel N`. A payment still unanswered lists `lepic tx show --slate-id ID`. Any other
+only `lepic tx cancel N`. A payment still unanswered lists `lepic tx show --slate-id ID`. A cancel
+refused with exit code 7 because the send left the wallet lists `lepic tx recover N`. Any other
 error has no list. The serve API's problem document does not carry `recovery`; the payment's
 `actions` tell a client what it may do:
 
