@@ -46,7 +46,7 @@ After the set number of confirmations (6 by default) it can be spent.
 Now the recipient's wallet has to answer. Through a mailbox they do not have to be online right now:
 the payment waits until their wallet opens. Meanwhile the outputs the send uses are locked, so
 they cannot be spent twice. When the answer comes back, the wallet finishes the transaction and
-posts it to the network by itself.
+posts it to the network by itself. It reads **Posting…** until the node accepts it.
 
 **No answer?** The status says **Waiting for recipient**. Ask them to open their wallet. If the
 answer never comes, [cancel the send](cancel.md) to unlock the outputs. A send nobody answers

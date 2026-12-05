@@ -66,13 +66,27 @@ to Normal there, or wait for Tor to connect.
 
 Run **Recheck balance** (desktop: **Settings › Wallet › Recheck balance**; phone:
 **Settings › This wallet › Recheck balance**). It reads the whole blockchain again for this wallet's
-outputs.
+outputs, then shows **Balance on the network** and the payments still unconfirmed, with what each
+counts in the balance. It cancels nothing. See [Recheck balance](restore.md#recheck-balance).
+
+**Some payments could not be checked. The wallet tries again.** means the node did not answer for
+some payments at the last refresh. The next refresh checks them again.
+
+## A sent payment is not in a block yet
+
+The wallet posts it again by itself; there is nothing to repeat. It reads **Posting…** until the node
+accepts it. The payment page shows the node's last answer under **Node’s answer**. A status of **Node busy,
+trying again** means the node's pool of waiting payments is full. To give up on it, use **Cancel payment**:
+for a posted payment it offers **Recover coins**. See [Cancelling a payment](cancel.md#sending).
 
 ## Payments by another wallet
 
 A row called **Sent from another device** or **Received by another device** is a payment of another
 wallet that uses the same recovery phrase. The chain shows these coins spent or received, so this
 wallet lists it with the amount only.
+
+When another wallet on the phrase spends the coins of a payment this one has under way, the next
+refresh closes that payment. It reads **Coins already spent**, and its change leaves the balance.
 
 If you use no other wallet with this phrase, ask another node first: switch to another node and run
 Recheck balance. A node that leaves coins out of its answers can make them look spent. If they still

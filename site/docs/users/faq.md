@@ -43,8 +43,9 @@ payment. See [How Epic Cash works](how-it-works.md#outputs-and-change).
 
 ## Can I cancel a payment?
 
-Before the other wallet has answered, yes, for certain. After it is posted to the network, no. See
-[Cancelling a payment](cancel.md).
+Before the other wallet has answered, yes, for certain. Once it is posted, Cancel offers **Recover
+coins**: the coins come back for a network fee, unless the payment reaches a block first. Once it is
+in a block, no. See [Cancelling a payment](cancel.md).
 
 ## Does it work with other Epic Cash wallets?
 

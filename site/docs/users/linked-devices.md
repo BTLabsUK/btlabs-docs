@@ -42,6 +42,9 @@ Two installs on one recovery phrase without a link are not supported. Link the d
 wallet is built to fail safe in this setup: no coins are lost, but the installs do not stay in step.
 :::
 
+When the other install spends the coins of a payment under way here, the next refresh closes that
+payment. It reads **Coins already spent**, and its change leaves the balance.
+
 ## Security
 
 - **Own keys for each link.** They are made when the devices link and cannot be worked out from the

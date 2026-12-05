@@ -14,12 +14,28 @@ nothing can reach the network without your wallet, and the coins are yours again
 other wallet may still show the payment as waiting, but it cannot finish it.
 
 Once the answer is in, your wallet finishes the payment and posts it to the network in one step.
-A posted payment cannot be cancelled, undone or refunded; only the recipient can pay it back. If
-the network refused it, the wallet offers to post it again or to cancel. That cancel asks the
-network first and goes ahead only when the network does not have the payment.
+It reads **Posting…** until this wallet sees the node accept it or finds it in a block. The
+payment page shows the node's last answer and the number of posts under **Node’s answer**. The
+wallet posts it again by itself until it is in a block or its time runs out.
+
+Cancel stays on every payment that is not in a block yet, a posted one included, on the phone and
+the desktop. The wallet asks the network first:
+
+- **The payment is already in a block.** Nothing is cancelled. It shows as confirmed after the next
+  refresh.
+- **Its coins were spent from another device with this recovery phrase.** The payment is cancelled
+  and nothing comes back. Its row reads **Coins already spent**.
+- **The node still holds it, or did not answer.** Nothing changes, and the app says so.
+- **It never left your wallet.** It is cancelled, and the coins are free at once. This includes a
+  payment the network refused at every post.
+- **It was posted.** Cancel opens **Recover coins?** at once. **Recover coins** sends the payment's
+  coins back to this wallet for the network fee it names. The payment may still complete first; then
+  it shows as paid. Once a payment is in a block, only the recipient can pay it back.
 
 A payment that stays unanswered cancels by itself after 1,440 blocks (about a day), and the coins are free
-again. This holds for Epicbox, Link and Direct payments alike.
+again. This holds for Epicbox, Link and Direct payments alike. A posted payment that never reaches a
+block ends at the same limit, once the network no longer holds it. If it is mined later, it counts as
+paid.
 
 When the payment went through Epicbox, Cancel also tells the Epicbox server. A payment the other
 wallet has not opened yet is withdrawn there, and when that wallet next connects it shows the
@@ -32,8 +48,9 @@ cancelled payment cannot go through later.
 ## Receiving
 
 When a payment arrives, your wallet answers at once, and nothing of yours is locked. From then on
-the sender's wallet finishes and posts it, so Cancel is unavailable for 15 minutes, and longer while
-the sender reports it posted.
+the sender's wallet finishes and posts it, so Cancel is unavailable for 15 minutes. **Sender says
+posted** is the sender's word only: the payment completes when the network confirms it, and Cancel
+still comes after the 15 minutes.
 
 If the sender cancels while your wallet is online, the payment shows as cancelled by the sender
 and nothing more is needed. A sender who has already finished and posted it cannot be stopped:

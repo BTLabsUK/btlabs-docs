@@ -39,6 +39,19 @@ phone: **Settings › This wallet › Recheck balance**). It reads the whole blo
 wallet's outputs. With **Recheck from a height** on in [Advanced](advanced.md), it can start from a
 block height or a date.
 
+A recheck from the start of the chain then shows **Balance on the network**, the coins the chain
+holds for this wallet, and a list of **Unconfirmed payments**: each payment not in a block yet, with
+the change it counts and the coins it locks. A payment found in a block is confirmed, and one whose
+coins another device spent is closed. Nothing else is cancelled. Open a row to see the payment and
+its **Cancel payment**. If the node could not be asked about every payment, the result says so: run
+the recheck again.
+
+**Delete unconfirmed**, on the phone and the desktop with **Recheck from a height** on, also ends
+each listed payment by [Cancel's rules](cancel.md#sending) and says what it did with each:
+**Cancelled**, **Confirmed**, **Spending back**, or **Kept** with the reason. A posted payment is
+ended by sending its coins back to this wallet, which costs a fee. Delete unconfirmed always reads
+the whole chain and takes no start height.
+
 ## From other Epic Cash wallets
 
 A recovery phrase from any Epic Cash wallet restores in BT Wallet.
