@@ -138,7 +138,7 @@ A flag beats its variable, the variable beats config.toml, and config.toml beats
 
 Every transaction the wallet pushes to the node goes through the stem phase unless the setting
 `fluff` (`LEPIC_FLUFF=true`) is on: then every push of the command, or of `lepic serve`, goes to
-all peers at once. `--fluff` does the same for one command. Nothing is stored in the wallet.
+all peers at once. `--fluff` does the same for one command. On `tx send` and `tx resend` it applies when the recipient answers at once (an http or onion address) and is refused otherwise. Nothing is stored in the wallet.
 
 The examples leave out `--data-dir`; add it, or set `LEPIC_DATA_DIR`, to use another wallet.
 
@@ -441,7 +441,7 @@ To an epic1 address or link the send is the payment `epic1 pay` makes, with its 
 report. A bare address is paid as a link without an amount. `AMOUNT` may be left out when
 the link asks an amount; another amount is paid as given.
 `--allow-plain-http`, `--tor-binary` and `--fluff` have no use there and are refused with exit
-code 2. `--require-proof` is for these payments only; see [Payment proofs](#payment-proofs).
+code 2. `--fluff` is refused the same way for a send to a file, a contact or a mailbox address, whose answer comes later: the command that takes the answer posts the transaction. `--require-proof` is for these payments only; see [Payment proofs](#payment-proofs).
 
 Over Epicbox the payee's answer is finalized and posted by the next `epicbox listen` or `epicbox
 drain`. With a file, the payer runs `lepic tx finalize FILE.response` on the reply, plain V3 or
@@ -459,7 +459,7 @@ sealed.
 | `--selection smallest\|all` | Fewest small outputs that cover the amount, or every eligible output; default `smallest` |
 | `--ttl-blocks N` | Blocks after which the payee must refuse the slate. A V2 slate (Epicbox, HTTP) has no TTL field: the wallet keeps the height and expires the send at refresh if it is still unanswered. Without it the wallet keeps `send_ttl_blocks`, 10,080, as its own cutoff and the slate carries none, so `tx resend` can deliver it by any route |
 | `--purpose P` | `payment`, `deposit`, `withdrawal`, `refund` or `request`; only with `--to-contact` |
-| `--fluff` | Broadcast to all peers at once instead of through the stem phase. Without it the setting `fluff` (`LEPIC_FLUFF`) decides; default stem |
+| `--fluff` | Broadcast to all peers at once instead of through the stem phase. Only for a recipient that answers at once (http or onion address); refused with exit code 2 otherwise. Without it the setting `fluff` (`LEPIC_FLUFF`) decides; default stem |
 
 </details>
 

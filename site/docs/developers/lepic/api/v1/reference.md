@@ -1734,7 +1734,7 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 | `selection` | one of `all`, `smallest` |  |  |
 | `change_outputs` | `integer` |  | Number of change outputs; `account:default` with 3 splits coins. |
 | `ttl_blocks` | `integer` |  | Blocks after which the other party must refuse the slate. For a send, a V2 slate (Epicbox, HTTP) has no TTL field: the wallet keeps the height and expires the send at refresh if it is still unanswered. A send that names none waits the service's `send_ttl_blocks`, 10080 blocks (7 days) unless set, kept by the wallet and not in the slate; an epic1 payment carries it in the slate. For an invoice, the I1 carries it, the payment shows it as `expires_at_height`, and a refresh past it expires the invoice. An in-person request waits 30 blocks unless given; 10 or fewer answer 400 `invalid_field` at `/ttl_blocks`. |
-| `fluff` | `boolean` |  | Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
+| `fluff` | `boolean` |  | Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Only for a send whose answer comes back at once (an `http` or onion address); to any other destination, whose answer comes later, it is refused with 400 `invalid_request` and nothing is created; an invoice, an in-person request and a payment to an epic1 address are refused with 400 `invalid_field` at `/fluff`. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 | `purpose` | one of `payment`, `deposit`, `withdrawal`, `refund`, `request` |  |  |
 | `allow_plain_http` | `boolean` |  |  |
 | `deliver` | `boolean` (default true) |  | false: create the payment and return the handoff only. |
@@ -1822,7 +1822,7 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 |---|---|---|---|
 | `relay` | `string` |  | Not supported: 400 `invalid_field`. A delivery goes to the payment's own address. |
 | `to` | `string` |  | Not supported: 400 `invalid_field`. A delivery goes to the payment's own address. |
-| `fluff` | `boolean` |  | For a send delivered to an `http` address whose answer comes back at once: push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
+| `fluff` | `boolean` |  | For a send delivered to an `http` or onion address whose answer comes back at once: push the transaction by Fluff, to all peers at once, instead of through the stem phase. For any other address it is refused with 400 `invalid_request` and nothing is delivered. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 
 ### CreateLink {#schema-createlink}
 

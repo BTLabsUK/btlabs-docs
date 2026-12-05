@@ -5071,7 +5071,7 @@
           },
           "fluff": {
             "type": "boolean",
-            "description": "Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it."
+            "description": "Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Only for a send whose answer comes back at once (an `http` or onion address); to any other destination, whose answer comes later, it is refused with 400 `invalid_request` and nothing is created; an invoice, an in-person request and a payment to an epic1 address are refused with 400 `invalid_field` at `/fluff`. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it."
           },
           "purpose": {
             "type": "string",
@@ -5312,7 +5312,7 @@
           },
           "fluff": {
             "type": "boolean",
-            "description": "For a send delivered to an `http` address whose answer comes back at once: push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it."
+            "description": "For a send delivered to an `http` or onion address whose answer comes back at once: push the transaction by Fluff, to all peers at once, instead of through the stem phase. For any other address it is refused with 400 `invalid_request` and nothing is delivered. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it."
           }
         }
       },
