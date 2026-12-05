@@ -69,11 +69,14 @@ An invoice sent from this wallet holds no coins until it is paid. Withdraw it an
 the payer can no longer pay it, and nothing moves. An invoice nobody pays expires after 24 hours. An
 invoice shown as a QR code can be paid once; a second scan is refused.
 
-An invoice paid from this wallet is the other way round: the other side holds your signed payment and
-finishes it. **Cancel payment** is on the payment's page until the payment is in a block. There are
-two ways to cancel. **Unlock coins** is free and frees the coins here, but the other side could still
-post the payment until these coins are spent again.
-**Move coins back** sends them to yourself for the normal network fee and makes it final. If the coins
-cannot be moved back at once, the wallet tries again while it is open.
+An invoice paid from this wallet is the other way round: once you have signed it, the other side holds
+your signed payment and finishes it. **Cancel payment** is on the payment's page until the payment
+is in a block. Before you sign, Cancel is plain and free, as it is for an invoice you issued.
+
+After you sign, the only way to cancel is **Recover coins**. It sends the payment's coins back to this
+wallet and costs a network fee, the same as for a posted send. The payment may still complete
+first; then it shows as paid. Once you start it, your wallet no longer offers the payment to the
+issuer and refuses to send it again. If the coins cannot be moved back at once, the wallet tries
+again while it is open.
 
 See [Contacts, pairing and invoices](pairing.md).

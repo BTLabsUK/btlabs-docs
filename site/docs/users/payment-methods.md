@@ -118,7 +118,34 @@ cancelled until you scan the reply.
 
 ## Send defaults
 
-With **Send options** on in [Advanced](advanced.md), the phone adds Strategy and Split change under
-**Settings › Transactions**, and the desktop adds a fold on Send: which outputs a send spends
-(**Smallest** or **All**) and whether its change is split. See
-[How Epic Cash works](how-it-works.md#smallest-or-all).
+With **Send options** on in [Advanced](advanced.md), the phone adds Strategy, Split change and
+**Post payments** under **Settings › Payments › Send defaults**. The desktop adds a fold on Send for
+the first two: which outputs a send spends (**Smallest** or **All**) and whether its change is
+split. See [How Epic Cash works](how-it-works.md#smallest-or-all).
+
+### Post payments
+
+**Post payments** sets how a finished payment is handed to the network. The choice is in the
+settings backup.
+
+- **Quietly first** (the default): the payment is passed from node to node first, then announced to
+  every node. This hides which node it started from, and the payment can take a little longer to
+  confirm.
+- **At once**: the payment is announced to every node right away. It can confirm a little sooner,
+  and the node it started from is easier to tell.
+
+The payment, its amount and its fee are the same either way. The setting covers payments this
+wallet posts: payments it sends, and invoices it issued that were paid. It applies to payments
+posted from now on.
+
+Phone: **Settings › Payments › Send defaults › Post payments**, with **How posting works** for a
+picture. Desktop: **Settings › Transactions › Sending › Post payments**, with the info icon beside
+it for the same picture. On the phone the setting stays visible with **Send options** off once it
+is not at its default.
+
+#### For advanced users
+
+**Quietly first** is the stem phase of Dandelion: the node relays the transaction to one peer at a
+time, and after some hops, or when a timer runs out, a node posts it to all of its peers.
+**At once** skips the stem phase. Developers: LEPIC and lepic-flutter take the same choice, see
+[LEPIC](../developers/lepic.md) and [lepic-flutter](../developers/lepic-flutter.md).

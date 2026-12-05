@@ -43,10 +43,11 @@ The terms as the app writes them, in alphabetical order.
 - **Pair, Paired, Verified**: Linking your wallet once with a contact's, so payments, files and invoices between you are sealed. Verified means the words were checked together, or an in-person or domain proof was done. See [Pairing](pairing.md).
 - **Paired address, Public address**: The two addresses Send offers for a paired contact. See [After pairing](pairing.md#after-pairing).
 - **Payment link, request link**: The epic1 address as a link. A request link adds an amount or a message that fill in the payer's Send screen. See [epic1 addresses and links](epic1.md#links).
+- **Post payments, Quietly first, At once**: The setting for how a finished payment is handed to the network: passed from node to node first (the default), or announced to every node right away. See [Post payments](payment-methods.md#post-payments).
 - **Posting**: A finished send this wallet has not yet seen the node accept or found in a block.
 - **Prices, Show prices**: The value of an amount in the chosen currency, and the switch for it under Settings › Appearance. See [Prices and currencies](prices.md).
 - **Recheck balance**: Reads the whole blockchain again for this wallet's outputs, and lists the payments still unconfirmed. See [Recheck balance](restore.md#recheck-balance).
-- **Recover coins**: Sends the coins of a posted payment back to this wallet, for a network fee. The payment may still complete first. What Cancel offers once a payment is posted. See [Cancelling a payment](cancel.md#sending).
+- **Recover coins**: Sends the coins of a posted payment back to this wallet, for a network fee. The payment may still complete first. What Cancel offers once a payment is posted, and for an invoice once you have signed it. See [Cancelling a payment](cancel.md#sending).
 - **Recovery phrase**: The 24 words that are the backup and the key to the money. See [Recovery phrase](recovery-phrase.md).
 - **Restored, Found by recheck, Found on the chain**: Payments the wallet found on the blockchain after a restore or a recheck.
 - **Sealed**: A payment, transaction file or invoice only the paired contact's wallet can read.
