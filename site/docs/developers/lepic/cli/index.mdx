@@ -257,6 +257,15 @@ opens is opened as it is.
 - `--reset-chain` forgets the stored chain heights and scans from genesis, for a wallet ahead of
   its node. It cannot be combined with `--start-height`.
 
+A scan from height 0 also reports what the chain decided: the amount each account holds on
+chain, and each payment still open that holds coins, with what the scan did about it (`report`
+in JSON). `action` is `listed` (`--delete-unconfirmed` would cancel it), `cancelled` (with its
+cancel `outcome`), `confirmed` (its kernel is on chain), `spending_back` (with the `recovery`
+state) or `kept` (with the `reason`: `in_pool`, `pool_unread`, `node_unread`, `recovery_open`,
+`spend_back_refused`, `spend_back_failed` or `changed`). Both entries of a send to the wallet
+itself show the action taken on the pair. `decided` is false when the node could not answer for
+every payment, so a later refresh may still close some.
+
 `wallet consolidate` spends the account's outputs to the wallet itself as fewer outputs, for the
 usual fee:
 
@@ -494,7 +503,7 @@ Common options:
 | `tx resend TX_ID --to ... \| --to-file ...` | Delivers the first slate again after exit code 11 |
 | `tx finalize FILE [--fluff]` | Finalizes a reply slate file and posts the transaction |
 | `tx post TX_ID [--fluff]` | Posts a finalized transaction again at once; a refresh also pushes it again until it is mined or its cutoff passes |
-| `tx cancel TX_ID [--local-only]` | Cancels a transaction that is not posted; for a posted send it is exit code 7 with a hint naming `tx recover` |
+| `tx cancel TX_ID [--local-only]` | Cancels a transaction that did not leave the wallet; for a send that did, posted or finalized with a push the node did not refuse, it is exit code 7 with a hint naming `tx recover` |
 | `tx recover TX_ID` | Spends a send's inputs back to this wallet, as a last resort |
 
 `tx list` and `tx show` read the states the last refresh stored. An unknown transaction is exit
@@ -511,7 +520,10 @@ or `failed`, with its confirmations. Once the recovery is `done`, a send still o
 pay again only after that, since until then the send may still be mined. A recovery that ended
 `failed`, because the node refused it or the chain mined the send first, is exit code 7 with the
 stored reason and changes nothing else. A second `tx recover` while a recovery is open, or of a
-transaction that cannot be recovered, is exit code 7 too.
+transaction that cannot be recovered, is exit code 7 too. A send another wallet on this phrase
+already spent an input of needs no recovery: it is closed as cancelled and `tx recover` says so
+with exit code 0 (`outcome` `spent_elsewhere` in JSON, else `recovering` with the recovery's
+`recovery_tx_id` and `state`).
 
 The recovery's fee is 0.004 EPIC for 1 input, 0.003 EPIC for 2, 0.002 EPIC for 3 and 0.001 EPIC
 for 4 or more. A send whose inputs total less than the fee cannot be recovered, and the node must
@@ -520,7 +532,9 @@ accept the recovery. `tx show --output json` of the send gives the recovery's `f
 `tx cancel` of a transaction filed on an Epicbox 3.1.0 relay asks the relay to cancel it first,
 so the other party's wallet cancels it too. The relay's answer is printed (`relay` in JSON:
 `cancelled`, `not_found_or_not_participant`, `unsupported`, `no_relay_id`, or `failed` with
-`relay_error`), and the transaction is then cancelled here whatever the relay said.
+`relay_error`), and the transaction is then cancelled here whatever the relay said. `outcome`
+in JSON is `cancelled`, `already_cancelled`, or `spent_elsewhere` when another wallet on this
+phrase spent an input of it, so it can never be mined.
 `--local-only` cancels it here only. A cancellation the relay reports from the other party
 changes nothing here: `epicbox listen` and `epicbox drain` acknowledge it and keep the
 transaction as it is. A send the relay refuses because the other party cancelled it there fails
@@ -1407,7 +1421,8 @@ text mode it prints the group's help on stderr. `--help` and `--version` still p
 An error about one stored transaction carries its `tx_id`. Exit code 11 also carries `recovery`,
 the commands that finish or give up that transaction, in the order to try them: an undelivered
 send lists `lepic tx resend N --to <ADDRESS>` and `lepic tx cancel N`, a finalized transaction the
-node did not take lists `lepic tx post N` and `lepic tx cancel N`, and an undelivered invoice lists
+node refused lists `lepic tx post N` and `lepic tx cancel N`, one whose push got any other answer
+lists `lepic tx post N` and `lepic tx recover N` (the node may hold it), and an undelivered invoice lists
 only `lepic tx cancel N`. A payment still unanswered lists `lepic tx show --slate-id ID`. Any other
 error has no list. The serve API's problem document does not carry `recovery`; the payment's
 `actions` tell a client what it may do:

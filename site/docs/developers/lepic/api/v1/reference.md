@@ -459,7 +459,7 @@ Role: at least `receive`.
 
 **Role depends on the request:** Cancelling an invoice this wallet issued while it awaits its answer needs `receive`; every other cancel needs `full`.
 
-In `awaiting_answer` or `finalized` it cancels the payment in this wallet. A `posted` send (`direction` `out`) is not cancelled: the answer is 409 `use_recover` and nothing changes, since only a recovery spends its inputs again. Any other `posted` payment answers 409 `action_not_available`. Cancelling a cancelled payment returns it unchanged. The `receive` role may cancel an invoice this wallet issued.
+In `awaiting_answer` or `finalized` it cancels the payment in this wallet. A `posted` send (`direction` `out`), or a `finalized` one with a push the node did not refuse, is not cancelled: the answer is 409 `use_recover` and nothing changes, since only a recovery spends its inputs again. Any other `posted` payment answers 409 `action_not_available`. Cancelling a cancelled payment returns it unchanged. A send another wallet on this phrase already spent an input of is cancelled too, since it can never be mined. The `receive` role may cancel an invoice this wallet issued.
 
 | Parameter | In | Type | Description |
 |---|---|---|---|
@@ -489,6 +489,8 @@ The answer is the payment with its `recovery`: `posted` when the node took it, `
 
 The recovery's fee is 0.004 EPIC for one input, 0.001 EPIC less for each further input, and at least 0.001 EPIC. A send whose inputs total less cannot be recovered. The node must accept the recovery.
 
+A send another wallet on this phrase already spent an input of needs no recovery: it is closed as `cancelled` and the answer is 200 with no `recovery`.
+
 409 codes: `in_pool` and `on_chain` when the node holds the send, `recovery_open`, `not_recoverable` for any other payment.
 
 | Parameter | In | Type | Description |
@@ -499,6 +501,7 @@ The recovery's fee is 0.004 EPIC for one input, 0.001 EPIC less for each further
 
 | Status | Meaning |
 |---|---|
+| 200 | Another wallet on this phrase spent an input of the send; it is closed as cancelled: [`Payment`](#schema-payment) |
 | 202 | The recovery is stored; the payment shows how its push went: [`Payment`](#schema-payment) |
 | 403 | Not allowed (403): code `socket_only` over TLS, or `role_required` when the TLS client role is too low |
 | 404 | Not found |
@@ -1361,7 +1364,7 @@ Errors are RFC 9457 problem documents (`application/problem+json`), the [`Proble
 | `kind` | one of `send`, `invoice`, `coinbase`, `unknown` | yes | Who started it; unknown = found by a scan. |
 | `direction` | one of `in`, `out`, `self` | yes | self = between own accounts, or splitting own coins. |
 | `state` | one of `needs_approval`, `awaiting_answer`, `awaiting_post`, `finalized`, `posted`, `confirmed`, `cancelled`, `declined`, `expired` | yes | Where the payment is. `needs_approval`: an invoice held until `approve` or `decline`. `awaiting_answer`: the slate went out and the other side has not answered. `finalized`: the answer arrived and the transaction is built, not yet with the node. `posted`: the node took it. `confirmed`: it is on the chain. `cancelled`, `declined`, `expired`: it ended without a transaction; `state_reason` says who ended it. A payer of an invoice and a receiver of a send go from `awaiting_answer` to `confirmed` when the other side posts. A `cancelled` or `expired` payment that the chain mines after all becomes `confirmed`. Serve sets no payment to `awaiting_post`. |
-| `state_reason` | `string` |  | Why it reached an end state: by_us, by_them, superseded, ... `expired_no_answer`: an `expired` payment or invoice this wallet started whose answer never came; it can never be mined. `expired_not_mined`: an `expired` payment that was answered but not mined by its expiry height; it may still be mined. `expired_rejected_by_node`: an `expired` send whose every push the node's pool refused until its expiry height; its inputs are spendable again. `expired_orphaned`: an `expired` block reward whose block a reorganisation replaced; its output is `unconfirmed` again and counts in no balance, and the payment becomes `confirmed` again if the chain takes the block back. `expired_inputs_reorged`: an `expired` send whose inputs a reorganisation took and that were still gone 60 blocks later; its coins went back to the transactions that made them. `recovered`: a `cancelled` send whose inputs a recovery spent back to this wallet; it can never be mined. An `expired` payment with no stored slate and no known kernel has no reason. A payment the chain mines later becomes `confirmed` with no reason. |
+| `state_reason` | `string` |  | Why it reached an end state: by_us, by_them, superseded, ... `expired_no_answer`: an `expired` payment or invoice this wallet started whose answer never came; it can never be mined. `expired_not_mined`: an `expired` payment that was answered but not mined by its expiry height; it may still be mined. `expired_rejected_by_node`: an `expired` send whose every push the node's pool refused until its expiry height; its inputs are spendable again. `expired_orphaned`: an `expired` block reward whose block a reorganisation replaced; its output is `unconfirmed` again and counts in no balance, and the payment becomes `confirmed` again if the chain takes the block back. `expired_inputs_reorged`: an `expired` send whose inputs a reorganisation took and that were still gone 60 blocks later; its coins went back to the transactions that made them. `recovered`: a `cancelled` send whose inputs a recovery spent back to this wallet; it can never be mined. `spent_elsewhere`: a `cancelled` send, or either entry of a send to the wallet itself, whose inputs another wallet on the same phrase spent while it was open; it can never be mined. A send you cancelled stays `by_us` when its freed inputs are spent later. An `expired` payment with no stored slate and no known kernel has no reason. A payment the chain mines later becomes `confirmed` with no reason. |
 | `account` | `string` | yes | Label; for self, the account it left. |
 | `to_account` | `string` |  | self only. |
 | `amount` | [`Decimal`](#schema-decimal) | yes | What the payee gets. For `direction: self` (a consolidation or a recovery) it is the total of the outputs the payment makes: what it spent, less the fee. |
@@ -1393,7 +1396,7 @@ Errors are RFC 9457 problem documents (`application/problem+json`), the [`Proble
 | `their_notices.declined_note` | `string` |  | The note the receiver gave when it declined. |
 | `recovery` | [`PaymentRecovery`](#schema-paymentrecovery) |  | The latest recovery of a send (`POST /payments/{id}/recover`), in any state. |
 | `post` | [`PaymentPost`](#schema-paymentpost) |  | The pushes of the payment's transaction to the node, by this wallet or a refresh. Absent until the first push, and on a payment that waits for its answer. The node's text is plain text: control characters and characters that reorder or hide text (bidirectional overrides, zero-width characters, line separators) escaped, at most 256 characters, the last one `…` when it was cut. |
-| `actions` | array of one of `approve`, `decline`, `deliver`, `post`, `cancel`, `recover` | yes | The calls that work on this payment now, as the wallet computes them. A call not listed fails with 409 `action_not_available`. `post` is not listed once the wallet's last known height reaches the height from which it no longer posts the payment. `recover` is listed for a send the wallet would recover by what it holds; the node may still refuse it. Clients must accept values they do not know. |
+| `actions` | array of one of `approve`, `decline`, `deliver`, `post`, `cancel`, `recover` | yes | The calls that work on this payment now, as the wallet computes them. A call not listed fails with 409 `action_not_available`. `post` is not listed once the wallet's last known height reaches the height from which it no longer posts the payment. `cancel` is not listed for a send pushed to the node, or for a send to this wallet whose incoming entry waits on such a push: a recovery spends its inputs back. `recover` is listed for a send the wallet would recover by what it holds; the node may still refuse it. Clients must accept values they do not know. |
 | `expires_at_height` | `integer` |  |  |
 | `confirmations` | `integer` |  |  |
 | `final` | `boolean` |  | Present with `confirmations`: true once they reach the `final_confirmations` setting (6 unless set, 1 to 1440). The same count raises `payment.confirmations_reached`. |
