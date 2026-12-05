@@ -401,7 +401,7 @@ Send the current slate to the payment's own address again.
 
 Role: `full`.
 
-On an epic1 payment whose post is `uncertain` or `failed`, posts it on the link's next `http` or `tor` entry, and on the entries after it while each is refused or out of reach. A next route exists only for a link with `http` or `tor` entries. Each entry waits at most the relay's connect and response limits, 15 s each by default, and a link holds at most three entries, the first already tried, so the call can take up to 60 s; its outcome also arrives as `payment.delivery_changed`. 409 `no_more_routes` when every entry was tried, and the payment is unchanged. A payment that went to the payee's mailbox was posted to every usable relay of the list on its first post, so the call answers 409 `no_more_routes` for it, though its `actions` can list `deliver`. A payment past its cutoff height has expired and offers no `deliver`. The call takes no body.
+On an epic1 payment whose post is `uncertain` or `failed`, posts it on the link's next `http` or `tor` entry, and on the entries after it while each is refused or out of reach. A next route exists only for a link with `http` or `tor` entries. Each entry waits at most the relay's connect and response limits, 15 s each by default, and a link holds at most three entries, the first already tried, so the call can take up to 60 s; its outcome also arrives as `payment.delivery_changed`. 409 `no_more_routes` when every entry was tried, and the payment is unchanged. A payment that went to the payee's mailbox was posted to every usable relay of the list on its first post, so the call answers 409 `no_more_routes` for it, though its `actions` can list `deliver`. A payment past its cutoff height has expired and offers no `deliver`. Its `fluff` steers the push of an answer that comes back at once.
 
 | Parameter | In | Type | Description |
 |---|---|---|---|
@@ -459,7 +459,7 @@ Role: at least `receive`.
 
 **Role depends on the request:** Cancelling an invoice this wallet issued while it awaits its answer needs `receive`; every other cancel needs `full`.
 
-In `awaiting_answer` or `finalized` it cancels the payment in this wallet. A `posted` send (`direction` `out`), or a `finalized` one with a push the node did not refuse, is not cancelled: the answer is 409 `use_recover` and nothing changes, since only a recovery spends its inputs again. Any other `posted` payment answers 409 `action_not_available`. Cancelling a cancelled payment returns it unchanged. A send another wallet on this phrase already spent an input of is cancelled too, since it can never be mined. The `receive` role may cancel an invoice this wallet issued.
+In `awaiting_answer` or `finalized` it cancels the payment in this wallet. A `posted` send (`direction` `out`), a `finalized` one with a push the node did not refuse, or a payment of an invoice this wallet signed, is not cancelled: the answer is 409 `use_recover` and nothing changes, since only a recovery spends its inputs again. Any other `posted` payment answers 409 `action_not_available`. Cancelling a cancelled payment returns it unchanged. A send another wallet on this phrase already spent an input of is cancelled too, since it can never be mined. The `receive` role may cancel an invoice this wallet issued.
 
 | Parameter | In | Type | Description |
 |---|---|---|---|
@@ -483,7 +483,7 @@ Spend a send's inputs back to this wallet, as a last resort.
 
 Role: `full`.
 
-For a send that is `finalized`, `posted`, `cancelled` or `expired` and whose inputs are still held for it (`recover` in `actions`). Serve asks the node first and refuses while the node's pool or chain holds the send. The recovery is a send to this wallet that spends all of the send's inputs into one output, so the send can never be mined once the recovery is. It is two ordinary transactions, a self payment (`direction: self`, `via: chain`) whose id is `recovery.tx_id`.
+For a send that is `finalized`, `posted`, `cancelled` or `expired`, or a payment of an invoice this wallet signed, and whose inputs are still held for it (`recover` in `actions`). Serve asks the node first and refuses while the node's pool or chain holds the send. The recovery is a send to this wallet that spends all of the send's inputs into one output, so the send can never be mined once the recovery is. It is two ordinary transactions, a self payment (`direction: self`, `via: chain`) whose id is `recovery.tx_id`.
 
 The answer is the payment with its `recovery`: `posted` when the node took it, `confirming` when the node already held it, `uncertain` when the node could not be reached (each refresh posts it again), `failed` with `error` when the node refused it; nothing else changed then. Once the recovery has `needed` confirmations it is `done`, and a payment still open ends `cancelled` with `state_reason` `recovered`. Pay again only after `recovered`: until then the send may still be mined. While a recovery is open, the payment and the recovery's self payment offer no `post` and no `cancel`, and another recover answers 409 `recovery_open`.
 
@@ -496,6 +496,8 @@ A send another wallet on this phrase already spent an input of needs no recovery
 | Parameter | In | Type | Description |
 |---|---|---|---|
 | `id` | path (required) | `string` (uuid) | Payment id (UUID). |
+
+**Request body** (optional, `application/json`): [`RecoverPayment`](#schema-recoverpayment)
 
 **Responses**
 
@@ -1621,6 +1623,7 @@ InspectRequest plus `expect`, `message`, `deliver`.
 | `expect` | array of one of `epicbox_address`, `http_address`, `onion_address`, `epic1_address`, `link`, `slate_send`, `slate_invoice`, `slate_answer`, `sealed`, `pairing_invite`, `pairing_reply`, `pairing_confirm`, `unknown` |  | Optional guard. Anything whose inspection `type` is not listed is refused with 422 `unexpected_input` and nothing changes. |
 | `message` | `string` |  | Signed into the slate. At most 256 bytes, with no control, line-break or invisible formatting character; a longer or marked text is 400 `invalid_field` at `/message`, not cut. |
 | `deliver` | `boolean` |  |  |
+| `fluff` | `boolean` |  | For a payment of yours this finishes: push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 
 ### OpenResult {#schema-openresult}
 
@@ -1731,7 +1734,7 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 | `selection` | one of `all`, `smallest` |  |  |
 | `change_outputs` | `integer` |  | Number of change outputs; `account:default` with 3 splits coins. |
 | `ttl_blocks` | `integer` |  | Blocks after which the other party must refuse the slate. For a send, a V2 slate (Epicbox, HTTP) has no TTL field: the wallet keeps the height and expires the send at refresh if it is still unanswered. A send that names none waits the service's `send_ttl_blocks`, 10080 blocks (7 days) unless set, kept by the wallet and not in the slate; an epic1 payment carries it in the slate. For an invoice, the I1 carries it, the payment shows it as `expires_at_height`, and a refresh past it expires the invoice. An in-person request waits 30 blocks unless given; 10 or fewer answer 400 `invalid_field` at `/ttl_blocks`. |
-| `fluff` | `boolean` |  |  |
+| `fluff` | `boolean` |  | Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 | `purpose` | one of `payment`, `deposit`, `withdrawal`, `refund`, `request` |  |  |
 | `allow_plain_http` | `boolean` |  |  |
 | `deliver` | `boolean` (default true) |  | false: create the payment and return the handoff only. |
@@ -1760,6 +1763,7 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 | `account` | `string` |  | Account label; default account when absent. |
 | `id` | `string` (uuid) |  | Idempotency key, a v4 UUID; becomes the payment id. Required over owner TLS. |
 | `min_confirmations` | `integer` |  | Confirmations an output needs to be spent; default 6. |
+| `fluff` | `boolean` |  | Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 
 ### CreateAccount {#schema-createaccount}
 
@@ -1809,7 +1813,7 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `fluff` | `boolean` |  |  |
+| `fluff` | `boolean` |  | Push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 | `answer` | `string` |  | For an open in-person request with `finalize: manual`: the answer to finalize, by its `id` or `check_code`. May be left out when there is one answer. With several and none named, or one that matches none, 400 `invalid_field` at `/answer`; a check code two answers share is 409 `ambiguous_answer`. On a request with `finalize: first` the post is 409 `action_not_available`. On a `paid` request the answer the wallet finalized is answered 200 as it is, and any other is 409 `invoice_already_paid` and changes nothing. On any other payment 400 `invalid_field` at `/answer`. |
 
 ### DeliverPayment {#schema-deliverpayment}
@@ -1818,6 +1822,7 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 |---|---|---|---|
 | `relay` | `string` |  | Not supported: 400 `invalid_field`. A delivery goes to the payment's own address. |
 | `to` | `string` |  | Not supported: 400 `invalid_field`. A delivery goes to the payment's own address. |
+| `fluff` | `boolean` |  | For a send delivered to an `http` address whose answer comes back at once: push the transaction by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 
 ### CreateLink {#schema-createlink}
 
@@ -1979,6 +1984,12 @@ Body of `POST /payments` and `POST /payments/estimate`. `amount` is required unl
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `after` | `integer` (0..) |  | Event id to set the cursor to. |
+
+### RecoverPayment {#schema-recoverpayment}
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `fluff` | `boolean` |  | Push the recovery by Fluff, to all peers at once, instead of through the stem phase. Left out, the push goes as serve's `fluff` setting says: Stem unless serve started with it. |
 
 ### Decimal {#schema-decimal}
 

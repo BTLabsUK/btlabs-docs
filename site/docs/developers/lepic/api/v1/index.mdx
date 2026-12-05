@@ -167,6 +167,18 @@ is then cut to 256 characters, escapes counted, the last one `…` when it was c
 error is one line; the cap keeps every event and webhook that carries it small.
 `recovery.error` is treated the same way.
 
+### Stem or Fluff
+
+The wallet pushes a transaction by Stem, through the stem phase, unless told to push by Fluff, to
+all peers at once. The `fluff` setting serve starts with (`LEPIC_FLUFF`, `lepic.toml`) sets the
+wallet's choice for the session. Serve's own pushes follow it: the pushes again at refresh, the
+answers and payments it finalizes as they arrive, and the in-person requests with `finalize:
+first`. Each call that pushes takes `fluff: true` in its body, which pushes that call's
+transaction by Fluff whatever the setting: `POST /payments` (an answer that comes back at once),
+`POST /payments/{id}/deliver`, `POST /payments/{id}/post`, `POST /payments/{id}/recover`,
+`POST /open` and `POST /outputs/consolidate`. The choice is never stored, and no call changes it
+while serve runs.
+
 ### What a client sees
 
 A payment shows four sets of values, each with its own event:
@@ -203,8 +215,10 @@ cutoff height has expired and offers no `deliver`.
 
 The payer of an invoice and the receiver of a send never pass `finalized`: the other side posts, and
 the payment goes from `awaiting_answer` to `confirmed`. Cancel on a `posted` send (`direction`
-`out`), or on a `finalized` one with a push the node did not refuse, answers 409 `use_recover`
-and changes nothing: only a recovery spends its inputs again. Its `actions` lists no `cancel`.
+`out`), on a `finalized` one with a push the node did not refuse, and on a payment of an invoice
+this wallet signed, answers 409 `use_recover` and changes nothing: only a recovery spends its
+inputs again, since the node or the issuer may still complete it. Its `actions` lists no
+`cancel`.
 Cancel on any other `posted` payment, a recovery's self payment included, and on a send to this
 wallet pushed to the node, follows `actions` and answers 409 `action_not_available`. Cancel on a payment that went out over an Epicbox relay offering
 cancel also asks the relay to drop its slate, once; the answer does not depend on the relay, which
@@ -229,8 +243,9 @@ the full role and answers 202 with the payment. It spends all of the send's inpu
 wallet in one transaction, so the send can never be mined once the recovery is. Serve asks the
 node first and refuses while the node's pool or chain holds the send.
 
-`recover` is in `actions` for a send that is `finalized`, `posted`, `cancelled` or `expired`,
-whose inputs are still held for it and that has no recovery open. A call can still answer 409
+`recover` is in `actions` for a send that is `finalized`, `posted`, `cancelled` or `expired`, or
+a payment of an invoice this wallet signed, whose inputs are still held for it and that has no
+recovery open. A call can still answer 409
 when the node holds the send. The call is not checked against `actions`: on a payment the list
 does not name, it answers `not_recoverable` or `recovery_open` from the table below, never
 `action_not_available`.
