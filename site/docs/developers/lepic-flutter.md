@@ -78,6 +78,17 @@ final wallet = await EpicWallet.create(
 - When the relay refuses a send or an answer because the other party cancelled it, the call
   throws a `WalletError` of kind `cancelledOnRelay` (code 115). The transaction is already
   cancelled in the wallet.
+- `cancelTransaction` asks the chain first and returns a `CancelOutcome`: `cancelled`,
+  `alreadyCancelled` or `spentElsewhere` (another wallet on the phrase spent its coins). A send
+  that left the wallet throws `needsSpendBack` (code 127) instead; `TransactionDetails.needsSpendBack`
+  says so in advance. Spend it back with `recoverTransaction`, which returns a `RecoverResult`
+  (outcome `recovering` or `spentElsewhere`, and the transaction). A node that could not read its
+  pool throws `poolUnread` (code 128), and nothing changes.
+- A rescan from height 0 fills `ScanResult.report` (`ScanReport`): the balance on chain, what it
+  decided, and each open payment as a `ScanConflict` with its `ConflictAction`, or a
+  `ScanKeptReason` when it was kept. `WalletSummary.skippedPayments` counts payments the last
+  refresh could not check, and `NodePostView.answer` (`NodePostAnswer`) gives the node's answer to
+  a post.
 - A panic inside LEPIC arrives as a `WalletError` of kind `panic`; the runtime stays usable.
 - PIN unlock uses `EpicWallet.createWithPin` and `EpicWallet.openWithPin`. Failed password and
   PIN attempts are counted in the store. `PinSettings` sets the delay; by default the first three
@@ -215,7 +226,9 @@ half is committed here, and `tool/lepic.sh check` must pass.
 | `LEPIC_INTEROP=1 tool/lepic.sh test test/interop_test.dart` | End to end against LEPIC's local interop chain: funded over Epicbox, sends back by file |
 
 The host tests read LEPIC's golden vectors from the same checkout. `MockChain` and `MockRelay`
-work only in a `mock` build, which no app ships. More on running tests is on the
+work only in a `mock` build, which no app ships. `MockChain` can mine, refuse pushes, spend an
+output elsewhere, fail kernel lookups and act as a node that is behind or holds payments in its
+pool. More on running tests is on the
 [Testing](testing.md) page.
 
 ## Related pages

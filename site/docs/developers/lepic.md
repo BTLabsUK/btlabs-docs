@@ -71,10 +71,16 @@ sent through a relay that speaks protocol 3.1.0, and then cancels it in the wall
 `relay_error`). A cancellation the relay reports from the other party changes
 nothing here: `epicbox listen` and `epicbox drain` acknowledge it and keep the transaction as it
 is. A send the relay refuses because it was cancelled exits with code 7, and
-`lepic serve` reports it as the error code `cancelled_on_relay`. A send the node already took is
-not cancelled: it exits with code 7 and a hint naming `tx recover`. `POST /payments/{id}/cancel` in
-`lepic serve` refuses a send the node already took (`use_recover`); otherwise it cancels in the
-wallet, then asks the relay once, and the relay's answer does not change the result. The protocol
+`lepic serve` reports it as the error code `cancelled_on_relay`. A cancel asks the chain first, and `outcome`
+says what happened: `cancelled`, `already_cancelled`, or `spent_elsewhere` when another wallet on
+the phrase spent its coins. A send that left the wallet is not cancelled: a posted send, or a
+finalized one with a push the node did not refuse. It exits with code 7 and a hint naming
+`tx recover`. `tx recover` prints `outcome` `recovering`, or `spent_elsewhere` with exit code 0.
+`POST /payments/{id}/cancel` in `lepic serve` refuses such a send with 409 `use_recover`, and its
+`actions` list no `cancel`; otherwise it cancels in the wallet, then asks the relay once, and the
+relay's answer does not change the result. `lepic wallet scan` from height 0 prints a `report` of
+the payments still open and what it did with each: listed, cancelled, confirmed, spending back, or
+kept with a reason. The protocol
 is described in
 [docs/compat/epicbox.md](https://github.com/BTLabsUK/lepic/blob/main/docs/compat/epicbox.md).
 
