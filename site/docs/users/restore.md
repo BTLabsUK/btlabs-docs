@@ -46,8 +46,8 @@ coins another device spent is closed. Nothing else is cancelled. Open a row to s
 its **Cancel payment**. If the node could not be asked about every payment, the result says so: run
 the recheck again.
 
-**Delete unconfirmed**, on the phone and the desktop with **Recheck from a height** on, also ends
-each listed payment by [Cancel's rules](cancel.md#sending) and says what it did with each:
+**Delete unconfirmed**, under **More options** on the phone and the desktop, also ends each listed
+payment by [Cancel's rules](cancel.md#sending) and says what it did with each:
 **Cancelled**, **Confirmed**, **Spending back**, or **Kept** with the reason. A posted payment is
 ended by sending its coins back to this wallet, which costs a fee. Delete unconfirmed always reads
 the whole chain and takes no start height.

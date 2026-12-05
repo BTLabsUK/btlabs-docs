@@ -15,7 +15,7 @@ off.
 | **Technical details** | Slate ID, kernel, commitments and block height on a payment. Without it the **More** link shows them once |
 | **Send options** | Phone: Strategy and Split change under **Settings › Transactions**. Desktop: a fold on Send, where one send chooses Smallest or All and whether to split the change |
 | **Server details** | Hosts, latency, version and block height in the lists and the status card |
-| **Recheck from a height** | Recheck balance from a block height or a date, and its **Delete unconfirmed** option, on the phone and the desktop. Desktop: Restore offers a start block to everyone |
+| **Recheck from a height** | Recheck balance from a block height or a date, on the phone and the desktop. Desktop: Restore offers a start block to everyone |
 | **Local node** (desktop) | This computer's own node: the **This computer** option under **Settings › Node**, its sync panel, and **Start node** on Overview |
 | **Logs** (desktop) | The Logs group under **Settings › Files & logs**. **Report a problem** can attach the log either way |
 | **Direct · File Transfer** (phone) | File Transfer under **Settings › Transactions**: pay or get paid with a file you pass on yourself |

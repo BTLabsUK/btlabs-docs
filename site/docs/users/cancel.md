@@ -70,9 +70,9 @@ the payer can no longer pay it, and nothing moves. An invoice nobody pays expire
 invoice shown as a QR code can be paid once; a second scan is refused.
 
 An invoice paid from this wallet is the other way round: the other side holds your signed payment and
-finishes it. Cancel comes once its time runs out, about a day after it was paid, or sooner when the
-other side withdraws it. There are two ways to cancel. **Unlock coins** is free and frees the coins
-here, but the other side could still post the payment until these coins are spent again.
+finishes it. **Cancel payment** is on the payment's page until the payment is in a block. There are
+two ways to cancel. **Unlock coins** is free and frees the coins here, but the other side could still
+post the payment until these coins are spent again.
 **Move coins back** sends them to yourself for the normal network fee and makes it final. If the coins
 cannot be moved back at once, the wallet tries again while it is open.
 
