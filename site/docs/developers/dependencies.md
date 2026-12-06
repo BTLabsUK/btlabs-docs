@@ -35,8 +35,10 @@ configuration is `deny.toml` at the repository root.
   `sqlite3mc-src` alone.
 - **Duplicate versions** fail the check, unless listed with the dependency that holds them back.
 - **Banned crates.** Proof-of-work code (RandomX, ProgPoW), chain storage (CRoaring, LMDB),
-  OpenSSL and native-tls, `aws-lc-rs`, and crates that need CMake, bindgen or a C++ bridge at build
-  time. Builds need only Rust and a C compiler.
+  OpenSSL and native-tls, and crates that need CMake, bindgen or a C++ bridge at build time. The one
+  exception is the `cmake` crate under `aws-lc-sys`: it builds with the `cc` crate, and its CMake
+  builder runs only for FIPS, no-asm or sanitizer builds, which LEPIC does not make. Builds need
+  only Rust and a C compiler.
 - **Sources.** Only crates.io. Two crates are vendored in `third_party/`: `epic_secp256k1zkp`, a
   copy of the library Epic Cash uses with the changes listed in its `PATCHES.md`, and
   `libsqlite3-sys`.
@@ -53,7 +55,7 @@ considered.
 |---|---|
 | Curve, commitments, proofs | `epic_secp256k1zkp`, vendored in `third_party/` |
 | Async runtime | `tokio` |
-| TLS | `rustls` with the ring provider, `webpki-roots`, `tokio-rustls` |
+| TLS | `rustls` with the aws-lc-rs provider and the post-quantum key exchange X25519MLKEM768 offered first, `webpki-roots`, `tokio-rustls` |
 | HTTP | `hyper`, `hyper-util`, `hyper-rustls` |
 | Websockets (Epicbox) | `tokio-tungstenite` |
 | Storage | `rusqlite` over a vendored `libsqlite3-sys`, which compiles SQLite3 Multiple Ciphers (`sqlite3mc-src`) |

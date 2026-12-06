@@ -184,8 +184,9 @@ encrypted at rest, seeds in the platform keystore or an Argon2id vault, and read
 **0032 Wallet database encrypted at rest with SQLite3 Multiple Ciphers.** *Accepted.* Amends 0005
 and 0010. The database file is encrypted page by page under a key derived from the seed.
 
-**0006 rustls with ring, hyper for HTTP, tokio-tungstenite for websockets.** *Accepted.* TLS is
-rustls with the ring provider, chosen for small mobile builds that need only a C compiler.
+**0006 rustls with aws-lc-rs, hyper for HTTP, tokio-tungstenite for websockets.** *Accepted.* TLS
+is rustls with the aws-lc-rs provider. It offers the post-quantum hybrid key exchange
+X25519MLKEM768 first and X25519 as well, and builds with only a C compiler.
 
 **0014 Which secrets may cross the Flutter boundary.** *Accepted.* Only secrets the user types or
 configures go into Rust; only the recovery phrase comes out, after a credential check; the PIN key
