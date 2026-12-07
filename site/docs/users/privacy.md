@@ -36,6 +36,24 @@ to a node or Epicbox server on this computer or your local network stay direct. 
 [Node only](network-modes.md#node-only) the wallet reaches only the node in use; in
 [Kill switch](network-modes.md#kill-switch) it reaches nothing.
 
+## What an Epicbox relay keeps
+
+A relay sees the wallet's IP address while it is connected, unless [Tor](tor.md) is on. It holds the
+encrypted payment message until the other wallet collects it, 7 days at most.
+
+On the BT LABS relays (`epicbox.btlabs.uk`, `epicmail.btlabs.uk`, `icpepicbox.btlabs.uk`):
+
+- The relay software writes no client IP address, network prefix or shortened wallet address to its
+  logs. Its database holds no IP addresses either.
+- The web server keeps no access log for these names. Its error log can record a client IP address
+  when a request to the relay fails, and the general access log can record a plain-HTTP request that
+  is only redirected to HTTPS. These logs are deleted after 14 days.
+- The relay log keeps message ids, sizes, results and timing for 14 days. The system journal keeps
+  7 days.
+
+Relays run by others choose their own settings and may log IP addresses. See the
+[privacy policy](https://btlabs.uk/privacy/) for the full list.
+
 ## What never leaves the device
 
 - The recovery phrase and the keys. They are kept in the Android Keystore, the iOS Keychain, or on
