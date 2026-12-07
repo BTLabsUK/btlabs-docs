@@ -49,7 +49,8 @@ On the BT LABS relays (`epicbox.btlabs.uk`, `epicmail.btlabs.uk`, `icpepicbox.bt
   when a request to the relay fails, and the general access log can record a plain-HTTP request that
   is only redirected to HTTPS. These logs are deleted after 14 days.
 - The relay log keeps message ids, sizes, results and timing for 14 days. The system journal keeps
-  7 days.
+  7 days; journal entries written up to and including 7 December 2026 can still hold addresses
+  until they age out, by 14 December 2026.
 
 Relays run by others choose their own settings and may log IP addresses. See the
 [privacy policy](https://btlabs.uk/privacy/) for the full list.
